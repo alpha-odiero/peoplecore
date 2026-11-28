@@ -57,7 +57,7 @@ Copy both database strings from **Supabase Dashboard → Project Settings → Da
 | `DATABASE_URL` | Prisma Client runtime connection                  |
 | `DIRECT_URL`   | Prisma CLI connection for `prisma migrate deploy` |
 
-Both should be the same Session pooler string, copied verbatim (including any query parameters). Set all other variables from `.env.example` (JWT/CSRF secrets, cookie and CORS settings) in Render as well. In production, local `.env` files are ignored so Render's values always win.
+Both should be the same Session pooler string, copied verbatim (including any query parameters). The Docker entrypoint falls back to `DATABASE_URL` when `DIRECT_URL` is omitted. Set all other variables from `.env.example` (JWT/CSRF secrets, cookie and CORS settings) in Render as well. In production, local `.env` files are ignored so Render's values always win.
 
 - **Build command:** `npm ci && npm run build`
 - **Start command:** `npm run start:prod`

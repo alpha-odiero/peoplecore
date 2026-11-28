@@ -29,7 +29,7 @@ export async function createApp(): Promise<INestApplication> {
     .map((origin) => origin.trim())
     .filter(Boolean);
   const allowedOrigins = Array.from(
-    new Set([...(configuredOrigins ?? []), 'https://peoplecore-rho.vercel.app']),
+    new Set([...(configuredOrigins ?? []), 'https://peoplecore-theta.vercel.app']),
   );
   app.enableCors({
     origin: allowedOrigins,

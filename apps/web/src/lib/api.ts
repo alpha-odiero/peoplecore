@@ -171,7 +171,8 @@ function refreshAccessToken(): Promise<boolean> {
   return refreshInFlight
 }
 
-const REQUEST_TIMEOUT_MS = 15_000
+const configuredRequestTimeoutMs = Number(import.meta.env.VITE_API_TIMEOUT_MS)
+const REQUEST_TIMEOUT_MS = Number.isFinite(configuredRequestTimeoutMs) && configuredRequestTimeoutMs > 0 ? configuredRequestTimeoutMs : 90_000
 
 function withTimeout(signal?: AbortSignal | null): { signal: AbortSignal; cleanup: () => void } {
   const controller = new AbortController()

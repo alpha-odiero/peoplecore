@@ -12,7 +12,7 @@
   --color-brand-900: #1f2a5c;
 }
 
-:root { color-scheme: light; }
+:root { color-scheme: light; zoom: 75%; }
 html, body, #root { min-height: 100%; }
 body {
   margin: 0;

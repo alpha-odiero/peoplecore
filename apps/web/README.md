@@ -27,9 +27,10 @@ Copy `.env.example` to `.env` to override the API base URL:
 cp .env.example .env
 ```
 
-| Variable            | Default                        | Description                       |
-| ------------------- | ------------------------------ | --------------------------------- |
-| `VITE_API_BASE_URL` | `http://localhost:3000/api/v1` | Base URL used by `src/lib/api.ts` |
+| Variable              | Default                        | Description                           |
+| --------------------- | ------------------------------ | ------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:3000/api/v1` | Base URL used by `src/lib/api.ts`     |
+| `VITE_API_TIMEOUT_MS` | `90000`                        | Request timeout used by `apiClient`   |
 
 Production builds without `VITE_API_BASE_URL` use `https://peoplecore-duam.onrender.com/api/v1`.
 

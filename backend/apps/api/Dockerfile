@@ -18,7 +18,7 @@ RUN npm run build
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-RUN apk add --no-cache openssl ca-certificates && addgroup -S node && adduser -S node -G node
+RUN apk add --no-cache openssl ca-certificates && (getent group node >/dev/null || addgroup -S node) && (getent passwd node >/dev/null || adduser -S node -G node)
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/apps/api/dist ./apps/api/dist

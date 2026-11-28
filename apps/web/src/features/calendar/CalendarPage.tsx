@@ -54,15 +54,15 @@ export function CalendarPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
         <div className="divide-y divide-slate-100">
           {events.map((event) => (
-            <div key={event.id} className="flex items-center justify-between px-5 py-4">
-              <div className="flex items-center gap-4">
-                <div className="w-20 text-sm font-medium text-brand-600">{new Date(event.date).toLocaleDateString()}</div>
-                <div>
-                  <div className="text-sm font-medium text-slate-900">{event.title}</div>
+            <div key={event.id} className="flex flex-col items-start gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <div className="w-full text-sm font-medium text-brand-600 sm:w-20">{new Date(event.date).toLocaleDateString()}</div>
+                <div className="min-w-0">
+                  <div className="break-words text-sm font-medium text-slate-900">{event.title}</div>
                   <div className="text-xs text-slate-500">{event.kind}</div>
                 </div>
               </div>
-              <div className="text-xs text-slate-400">{new Date(event.date).toLocaleTimeString()}</div>
+              <div className="text-xs text-slate-400 sm:shrink-0">{new Date(event.date).toLocaleTimeString()}</div>
             </div>
           ))}
           {events.length === 0 && <div className="px-5 py-12 text-center text-sm text-slate-500">No calendar events yet.</div>}

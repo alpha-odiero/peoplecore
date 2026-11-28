@@ -13,6 +13,9 @@
 }
 
 :root { color-scheme: light; zoom: 75%; }
+@media (max-width: 640px) {
+  :root { zoom: 100%; font-size: 14px; }
+}
 html, body, #root { min-height: 100%; }
 body {
   margin: 0;
@@ -33,6 +36,11 @@ body {
   color: #e2e8f0;
 }
 * { box-sizing: border-box; }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 560px; }
+@media (max-width: 640px) {
+  .table-scroll th, .table-scroll td { padding-left: 0.75rem; padding-right: 0.75rem; }
+}
 ::selection { background: #dce8ff; color: #1e3a8a; }
 
 .dark .bg-white { background-color: #111827 !important; }

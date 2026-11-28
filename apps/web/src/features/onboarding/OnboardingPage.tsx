@@ -35,7 +35,8 @@ export function OnboardingPage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur"><div className="text-sm text-slate-500">Completed hires</div><div className="mt-2 text-3xl font-bold text-slate-900">{hires}</div></div>
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Employee</th><th className="px-5 py-3 font-medium">Number</th><th className="px-5 py-3 font-medium">Contracts</th><th className="px-5 py-3 font-medium">Status</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {onboarding.map((employee) => (
@@ -48,7 +49,8 @@ export function OnboardingPage() {
             ))}
             {onboarding.length === 0 && <tr><td colSpan={4} className="px-5 py-12 text-center text-slate-500">No employees in onboarding.</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
     </div>
   )

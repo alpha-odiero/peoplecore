@@ -10,5 +10,5 @@ const styles = {
 }
 
 export function Button({ variant = 'primary', className = '', children, ...props }: Props) {
-  return <button className={`inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60 ${styles[variant]} ${className}`} {...props}>{children}</button>
+  return <button className={`inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-xl px-3 py-2 text-xs font-medium transition focus:ring-4 focus:ring-brand-500/15 disabled:opacity-60 sm:px-4 sm:py-2.5 sm:text-sm ${styles[variant]} ${className}`} {...props}>{children}</button>
 }

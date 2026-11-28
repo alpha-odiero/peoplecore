@@ -63,12 +63,12 @@ export function TasksPage() {
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
         <div className="divide-y divide-slate-100">
           {tasks.map((task) => (
-            <div key={task.id} className="flex items-center justify-between px-5 py-4">
-              <div>
-                <div className="text-sm font-medium text-slate-900">{task.title}</div>
-                <div className="text-xs text-slate-500">{task.detail} · {new Date(task.due).toLocaleString()}</div>
+            <div key={task.id} className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+              <div className="min-w-0">
+                <div className="break-words text-sm font-medium text-slate-900">{task.title}</div>
+                <div className="break-words text-xs text-slate-500">{task.detail} · {new Date(task.due).toLocaleString()}</div>
               </div>
-              <Link className="text-sm font-medium text-brand-600 hover:text-brand-700" to={task.to}>Open</Link>
+              <Link className="shrink-0 pl-3 text-sm font-medium text-brand-600 hover:text-brand-700" to={task.to}>Open</Link>
             </div>
           ))}
           {tasks.length === 0 && <div className="px-5 py-12 text-center text-sm text-slate-500">No pending tasks or reminders.</div>}

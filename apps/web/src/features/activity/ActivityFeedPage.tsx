@@ -31,7 +31,8 @@ export function ActivityFeedPage() {
         <Button variant="secondary" onClick={() => void load()}>Apply</Button>
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Action</th><th className="px-5 py-3 font-medium">Target</th><th className="px-5 py-3 font-medium">Actor</th><th className="px-5 py-3 font-medium">Time</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {events.map((event) => (
@@ -44,7 +45,8 @@ export function ActivityFeedPage() {
             ))}
             {events.length === 0 && <tr><td colSpan={4} className="px-5 py-12 text-center text-slate-500">{loading ? 'Loading activity...' : 'No activity found.'}</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
       <div className="flex items-center justify-end gap-2">
         <Button variant="secondary" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Previous</Button>

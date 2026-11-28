@@ -125,7 +125,8 @@ export function PerformancePage() {
       <div className="grid gap-6 xl:grid-cols-2">
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
           <div className="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Goals</div>
-          <table className="min-w-full text-sm">
+          <div className="table-scroll">
+            <table className="min-w-full text-sm">
             <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Goal</th><th className="px-5 py-3 font-medium">Employee</th><th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Action</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
               {goals.map((goal) => (
@@ -142,7 +143,8 @@ export function PerformancePage() {
               ))}
               {goals.length === 0 && <tr><td colSpan={4} className="px-5 py-10 text-center text-slate-500">No goals for this cycle.</td></tr>}
             </tbody>
-          </table>
+            </table>
+          </div>
         </div>
         <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
           <div className="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Reviews</div>
@@ -185,7 +187,7 @@ export function PerformancePage() {
         <div className="space-y-4">
           {dialog === 'cycle' && <>
             <input className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" placeholder="Cycle name" value={form.name ?? ''} onChange={(event) => setForm({ ...form, name: event.target.value })} />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <input type="date" className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm" value={form.startDate ?? ''} onChange={(event) => setForm({ ...form, startDate: event.target.value })} />
               <input type="date" className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm" value={form.endDate ?? ''} onChange={(event) => setForm({ ...form, endDate: event.target.value })} />
             </div>

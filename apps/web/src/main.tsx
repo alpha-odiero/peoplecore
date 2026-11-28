@@ -17,7 +17,7 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <BrowserRouter>
           <App />
-          <Toaster position="top-right" richColors />
+          <Toaster position="top-right" richColors toastOptions={{ style: { width: 'min(calc(100vw - 2rem), 356px)' } }} />
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

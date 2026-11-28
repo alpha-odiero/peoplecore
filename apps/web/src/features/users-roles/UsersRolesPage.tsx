@@ -181,7 +181,7 @@ export function UsersRolesPage() {
       <Modal open={inviteOpen} title="Invite user" onClose={() => setInviteOpen(false)}>
         <form className="space-y-4" onSubmit={form.handleSubmit(onInvite)}>
           <Input label="Email" type="email" {...form.register('email')} error={form.formState.errors.email?.message} />
-          <div className="grid grid-cols-2 gap-3"><Input label="First name" {...form.register('firstName')} /><Input label="Last name" {...form.register('lastName')} /></div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><Input label="First name" {...form.register('firstName')} /><Input label="Last name" {...form.register('lastName')} /></div>
           <label className="block"><span className="mb-1.5 block text-sm font-medium text-slate-700">Role</span><select {...form.register('roleKey')} className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none focus:border-brand-500 focus:bg-white">{roles.map((role) => <option key={role.id} value={role.key}>{role.name}</option>)}</select></label>
           <Input label="Temporary password" type="password" {...form.register('password')} error={form.formState.errors.password?.message} />
           <div className="flex justify-end gap-3 pt-2"><Button type="button" variant="secondary" onClick={() => setInviteOpen(false)}>Cancel</Button><Button type="submit">Invite user</Button></div>

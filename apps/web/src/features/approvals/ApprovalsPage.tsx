@@ -72,7 +72,8 @@ export function ApprovalsPage() {
         ))}
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500">
             <tr><th className="px-5 py-3 font-medium">Type</th><th className="px-5 py-3 font-medium">Subject</th><th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Step</th><th className="px-5 py-3 font-medium">Requested</th><th className="px-5 py-3 font-medium">Actions</th></tr>
           </thead>
@@ -86,7 +87,7 @@ export function ApprovalsPage() {
                 <td className="px-5 py-4 text-slate-500">{new Date(item.requestedAt).toLocaleString()}</td>
                 <td className="px-5 py-4">
                   {item.status === 'pending' ? (
-                    <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
                       <Button variant="secondary" onClick={() => void decide(item.id, 'approved')}>Approve</Button>
                       <Button variant="ghost" onClick={() => void decide(item.id, 'rejected')}>Reject</Button>
                     </div>
@@ -96,7 +97,8 @@ export function ApprovalsPage() {
             ))}
             {items.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-slate-500">{loading ? 'Loading approvals...' : 'No approvals found.'}</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
       <Modal open={creating} title="New approval request" onClose={() => setCreating(false)}>
         <div className="space-y-4">

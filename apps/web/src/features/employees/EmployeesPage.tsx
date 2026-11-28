@@ -206,7 +206,7 @@ export function EmployeesPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-sm text-slate-600">
+        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 sm:justify-between sm:px-5">
           <div>Showing {total === 0 ? 0 : (page - 1) * pageSize + 1}-{Math.min(page * pageSize, total)} of {total}</div>
           <div className="flex gap-2"><Button variant="secondary" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1}>Prev</Button><Button variant="secondary" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={page === totalPages}>Next</Button></div>
         </div>

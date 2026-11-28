@@ -91,7 +91,8 @@ export function LeavePage() {
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
         <div className="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Leave requests</div>
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Employee</th><th className="px-5 py-3 font-medium">Type</th><th className="px-5 py-3 font-medium">Period</th><th className="px-5 py-3 font-medium">Days</th><th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Action</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {requests.map((request) => (
@@ -113,7 +114,8 @@ export function LeavePage() {
             ))}
             {requests.length === 0 && <tr><td colSpan={6} className="px-5 py-12 text-center text-slate-500">{loading ? 'Loading leave requests...' : 'No leave requests yet.'}</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
       <Modal open={creating} title="New leave request" onClose={() => setCreating(false)}>
         <div className="space-y-4">
@@ -123,7 +125,7 @@ export function LeavePage() {
           <select value={leaveTypeId} onChange={(event) => setLeaveTypeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
             {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
           </select>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
             <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
           </div>

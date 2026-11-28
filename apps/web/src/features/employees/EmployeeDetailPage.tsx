@@ -202,7 +202,7 @@ export function EmployeeDetailPage() {
           <div className="mt-4 space-y-3">
             {history.length === 0 ? <p className="text-sm text-slate-500">No history records yet.</p> : history.map((event) => (
               <div key={event.id} className="rounded-xl bg-slate-50 p-4">
-                <div className="flex items-start justify-between gap-4"><div className="font-medium text-slate-900">{event.eventType.replaceAll('_', ' ')}</div><div className="shrink-0 text-xs text-slate-400">{formatDate(event.effectiveAt)}</div></div>
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4"><div className="break-words font-medium text-slate-900">{event.eventType.replaceAll('_', ' ')}</div><div className="text-xs text-slate-400 sm:shrink-0">{formatDate(event.effectiveAt)}</div></div>
                 <div className="mt-2 text-sm text-slate-600">From: {formatValues(event.fromValues)}</div>
                 <div className="text-sm text-slate-600">To: {formatValues(event.toValues)}</div>
                 {event.reason && <div className="mt-2 text-sm italic text-slate-500">{event.reason}</div>}
@@ -275,9 +275,9 @@ export function EmployeeDetailPage() {
           <h2 className="text-base font-semibold text-slate-900">Audit activity</h2>
           <div className="mt-4 space-y-3">
             {activity.length === 0 ? <p className="text-sm text-slate-500">No activity recorded.</p> : activity.map((event) => (
-              <div key={event.id} className="flex items-start justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3">
-                <div><div className="text-sm font-medium text-slate-900">{event.action}</div><div className="text-xs text-slate-500">{event.actor} · {event.resourceType}</div></div>
-                <div className="shrink-0 text-xs text-slate-400">{formatDate(event.occurredAt)}</div>
+              <div key={event.id} className="flex flex-col gap-2 rounded-xl bg-slate-50 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="min-w-0"><div className="break-words text-sm font-medium text-slate-900">{event.action}</div><div className="text-xs text-slate-500">{event.actor} · {event.resourceType}</div></div>
+                <div className="text-xs text-slate-400 sm:shrink-0">{formatDate(event.occurredAt)}</div>
               </div>
             ))}
           </div>

@@ -56,9 +56,9 @@ export function ReportsPage() {
         <div className="mb-4 text-sm font-semibold text-slate-900">Recent activity</div>
         <div className="divide-y divide-slate-100">
           {(summary?.recentActivity ?? []).map((event) => (
-            <div key={event.id} className="flex items-center justify-between py-3 text-sm">
-              <div><span className="font-medium text-slate-900">{event.action}</span> <span className="text-slate-500">on {event.resourceType}</span></div>
-              <div className="text-xs text-slate-400">{new Date(event.occurredAt).toLocaleString()}</div>
+            <div key={event.id} className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0"><span className="font-medium text-slate-900">{event.action}</span> <span className="text-slate-500">on {event.resourceType}</span></div>
+              <div className="text-xs text-slate-400 sm:shrink-0">{new Date(event.occurredAt).toLocaleString()}</div>
             </div>
           ))}
           {!summary?.recentActivity.length && <div className="py-8 text-center text-sm text-slate-500">No activity available.</div>}

@@ -51,12 +51,12 @@ export function DashboardPage() {
             {!summary || summary.recentActivity.length === 0 ? (
               <p className="text-sm text-slate-500">No recent activity to display.</p>
             ) : summary.recentActivity.map((event) => (
-              <div key={event.id} className="flex items-start justify-between gap-4 rounded-xl bg-slate-50 px-4 py-3">
-                <div>
-                  <div className="text-sm font-medium text-slate-900">{event.action}</div>
-                  <div className="text-xs text-slate-500">{event.actor} · {event.resourceType}</div>
+              <div key={event.id} className="flex flex-col gap-2 rounded-xl bg-slate-50 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div className="min-w-0">
+                  <div className="break-words text-sm font-medium text-slate-900">{event.action}</div>
+                  <div className="break-words text-xs text-slate-500">{event.actor} · {event.resourceType}</div>
                 </div>
-                <div className="shrink-0 text-xs text-slate-400">{formatDate(event.occurredAt)}</div>
+                <div className="text-xs text-slate-400 sm:shrink-0">{formatDate(event.occurredAt)}</div>
               </div>
             ))}
           </div>

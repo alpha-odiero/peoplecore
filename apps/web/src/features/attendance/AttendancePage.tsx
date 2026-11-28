@@ -54,7 +54,8 @@ export function AttendancePage() {
         <Button variant="secondary" onClick={() => void clock('out')} disabled={!employeeId}>Clock out</Button>
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Employee</th><th className="px-5 py-3 font-medium">Date</th><th className="px-5 py-3 font-medium">Clock in</th><th className="px-5 py-3 font-medium">Clock out</th><th className="px-5 py-3 font-medium">Source</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {records.map((record) => (
@@ -68,7 +69,8 @@ export function AttendancePage() {
             ))}
             {records.length === 0 && <tr><td colSpan={5} className="px-5 py-12 text-center text-slate-500">{loading ? 'Loading attendance...' : 'No attendance records for today.'}</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
     </div>
   )

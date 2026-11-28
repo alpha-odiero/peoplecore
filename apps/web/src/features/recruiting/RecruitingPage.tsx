@@ -85,7 +85,8 @@ export function RecruitingPage() {
         <Button variant="secondary" onClick={() => open('apply')}>Add application</Button>
       </div>
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-        <table className="min-w-full text-sm">
+        <div className="table-scroll">
+          <table className="min-w-full text-sm">
           <thead className="bg-slate-50/80 text-left text-slate-500"><tr><th className="px-5 py-3 font-medium">Candidate</th><th className="px-5 py-3 font-medium">Vacancy</th><th className="px-5 py-3 font-medium">Stage</th><th className="px-5 py-3 font-medium">Offer</th><th className="px-5 py-3 font-medium">Actions</th></tr></thead>
           <tbody className="divide-y divide-slate-100">
             {applications.map((application) => (
@@ -106,7 +107,8 @@ export function RecruitingPage() {
             ))}
             {applications.length === 0 && <tr><td colSpan={5} className="px-5 py-12 text-center text-slate-500">No applications yet.</td></tr>}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
       <Modal open={dialog !== null} title={dialog === 'vacancy' ? 'Create requisition' : dialog === 'candidate' ? 'Add candidate' : dialog === 'apply' ? 'Add application' : 'Make offer'} onClose={() => setDialog(null)}>
         <div className="space-y-4">

@@ -70,9 +70,9 @@ export function ImportExportPage() {
             <div className="mt-4 space-y-3">
               {jobs.map((job) => (
                 <div key={job.id} className="rounded-xl border border-slate-100 px-4 py-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-slate-900">{job.idempotencyKey}</span>
-                    <span className="text-slate-500">{job.status}</span>
+                  <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between">
+                    <span className="min-w-0 break-all font-medium text-slate-900">{job.idempotencyKey}</span>
+                    <span className="shrink-0 text-slate-500">{job.status}</span>
                   </div>
                   <div className="mt-1 text-xs text-slate-500">{job.successRows} succeeded · {job.errorRows} failed · {job.totalRows} total</div>
                   {job.errors.length > 0 && (

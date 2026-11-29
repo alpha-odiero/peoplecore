@@ -158,9 +158,14 @@ export const STATIC_PUBLIC_PAGES: PublicPageMeta[] = [
     description: 'Learn what PeopleCore is, who it serves, and how its employee management workspace supports everyday HR operations.',
   },
   {
-    path: '/faq',
-    title: 'PeopleCore FAQ',
+    path: '/faqs',
+    title: 'PeopleCore FAQs',
     description: 'Answers to common questions about PeopleCore employee management software, access control, tenant workspaces, and HR workflows.',
+  },
+  {
+    path: '/docs',
+    title: 'PeopleCore Documentation',
+    description: 'Practical guides for setting up PeopleCore, managing employee records, running HR workflows, and reviewing workspace activity.',
   },
   {
     path: '/privacy-policy',
@@ -217,6 +222,22 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Does PeopleCore support light and dark themes?',
     answer: 'Yes. The workspace theme can be toggled and the preference is saved locally in the browser.',
+  },
+  {
+    question: 'How do I get started with PeopleCore?',
+    answer: 'Create a workspace from the Get Started page, then add employees, departments, and the HR workflows your organization needs.',
+  },
+  {
+    question: 'How do I sign in to my workspace?',
+    answer: 'Use the existing Sign In page with the credentials issued by your workspace administrator.',
+  },
+  {
+    question: 'What should I do if I cannot access a workspace area?',
+    answer: 'Check that you are signed in with the correct account, then ask your workspace administrator whether your role includes the required permission.',
+  },
+  {
+    question: 'Where can I review changes made in the workspace?',
+    answer: 'Workspace activity and audit views show important actions where your role has permission to access them.',
   },
 ]
 

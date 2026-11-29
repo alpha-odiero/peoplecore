@@ -53,7 +53,7 @@ const rootHtml = read('index.html')
 
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
 
-check(locations.length === 14, `Sitemap has 14 public URLs (found ${locations.length})`)
+check(locations.length === 15, `Sitemap has 15 public URLs (found ${locations.length})`)
 check(new Set(locations).size === locations.length, 'Sitemap URLs are unique')
 check(locations.every((url) => url.startsWith('https://')), 'Sitemap URLs use HTTPS')
 check(locations.every((url) => !url.includes('localhost') && !url.includes('127.0.0.1')), 'Sitemap has no localhost URLs')

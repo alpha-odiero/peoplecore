@@ -109,7 +109,7 @@ Run these from `apps/web`:
 
 ## Features and routes
 
-Public marketing routes are `/`, `/features`, `/features/:slug`, `/about`, `/faq`, `/privacy-policy`, and `/terms-of-service`. `/login` and `/register` are public but `noindex`. Unknown routes render a branded `noindex` 404 page.
+Public marketing routes are `/`, `/features`, `/features/:slug`, `/about`, `/faqs`, `/docs`, `/privacy-policy`, and `/terms-of-service`. `/faq` redirects to `/faqs`. `/login` and `/register` are public but `noindex`. Unknown routes render a branded `noindex` 404 page.
 
 The authenticated sidebar groups the following screens:
 
@@ -154,7 +154,7 @@ The API base URL, tenant fallback, and public site URL are compiled into the bun
 
 ## SEO
 
-The frontend emits build-time HTML shells for all 14 indexable public pages, plus `robots.txt`, `sitemap.xml`, `private/index.html`, and `404.html`. Runtime metadata is updated by `src/components/seo/SeoHead.tsx` as users navigate. Auth and workspace routes are `noindex, nofollow` and are excluded from the sitemap.
+The frontend emits build-time HTML shells for all 15 indexable public pages, plus `robots.txt`, `sitemap.xml`, `private/index.html`, and `404.html`. Runtime metadata is updated by `src/components/seo/SeoHead.tsx` as users navigate. Auth and workspace routes are `noindex, nofollow` and are excluded from the sitemap.
 
 Run `npm run seo:check` after `npm run build` to validate titles, descriptions, canonicals, robots, sitemap URLs, JSON-LD, social tags, private shells, and generated assets.
 

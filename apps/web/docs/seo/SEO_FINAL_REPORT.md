@@ -27,12 +27,13 @@ https://peoplecore-theta.vercel.app
   - `/features`
   - `/features/:slug`
   - `/about`
-  - `/faq`
+  - `/faqs`
+  - `/docs`
   - `/privacy-policy`
   - `/terms-of-service`
 - Added a branded `noindex` 404 route.
 - Lazy-loaded public and private pages.
-- Generated static HTML shells for all 14 indexable routes at build time.
+- Generated static HTML shells for all 15 indexable routes at build time.
 - Generated `private/index.html` for auth and workspace route rewrites.
 
 ### Metadata and structured data
@@ -234,7 +235,7 @@ npm run preview
 1. Verify the property using Google Search Console HTML tag or DNS verification.
 2. If using the HTML tag method, set `VITE_GOOGLE_SITE_VERIFICATION` and redeploy.
 3. Submit `sitemap.xml` from the verified property.
-4. Request indexing for the homepage, `/features`, `/features/employee-management`, and `/faq`.
+4. Request indexing for the homepage, `/features`, `/features/employee-management`, `/faqs`, and `/docs`.
 5. Verify in Bing Webmaster Tools by importing Google Search Console or by setting `VITE_BING_SITE_VERIFICATION`.
 6. Submit `https://peoplecore-theta.vercel.app/sitemap.xml` to Bing.
 7. Monitor indexing, canonical selection, duplicate metadata warnings, excluded URLs, and Core Web Vitals.

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { MarketingLayout } from '@/features/marketing/MarketingLayout'
@@ -9,6 +9,7 @@ const FeaturesPage = lazy(() => import('@/features/marketing/FeaturesPages').the
 const FeatureDetailPage = lazy(() => import('@/features/marketing/FeaturesPages').then((m) => ({ default: m.FeatureDetailPage })))
 const AboutPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.AboutPage })))
 const FaqPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.FaqPage })))
+const DocsPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.DocsPage })))
 const PrivacyPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.PrivacyPage })))
 const TermsPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.TermsPage })))
 const NotFoundPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.NotFoundPage })))
@@ -44,7 +45,9 @@ export function App() {
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/features/:slug" element={<FeatureDetailPage />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/faq" element={<Navigate to="/faqs" replace />} />
+          <Route path="/faqs" element={<FaqPage />} />
+          <Route path="/docs" element={<DocsPage />} />
           <Route path="/privacy-policy" element={<PrivacyPage />} />
           <Route path="/terms-of-service" element={<TermsPage />} />
         </Route>

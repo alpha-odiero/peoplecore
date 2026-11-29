@@ -17,7 +17,8 @@ This map defines the target query intent for each indexable PeopleCore page. It 
 | `/features/approvals-and-workflows` | HR approval workflows | approval queues, HR workflows, audit trail | Product/feature | HR Approval Workflows \| PeopleCore | HR approval workflows your team can actually follow |
 | `/features/reports-and-analytics` | HR reports and dashboards | workforce reporting, activity feed, audit log | Product/feature | HR Reports and Dashboards \| PeopleCore | HR reporting built on live workspace data |
 | `/about` | PeopleCore HR software | about PeopleCore, employee management platform | Informational/navigational | About PeopleCore \| PeopleCore | About PeopleCore |
-| `/faq` | PeopleCore FAQ | employee management FAQ, HR software questions, tenant workspaces | Informational | PeopleCore FAQ \| PeopleCore | PeopleCore FAQ |
+| `/faqs` | PeopleCore FAQs | employee management FAQ, HR software questions, tenant workspaces | Informational | PeopleCore FAQs \| PeopleCore | PeopleCore FAQs |
+| `/docs` | PeopleCore documentation | HR software documentation, PeopleCore setup guides, employee management guides | Informational/navigational | PeopleCore Documentation \| PeopleCore | PeopleCore documentation |
 | `/privacy-policy` | PeopleCore privacy policy | employee data privacy, HR software privacy | Trust/compliance | Privacy Policy \| PeopleCore | Privacy Policy |
 | `/terms-of-service` | PeopleCore terms of service | HR software terms, workspace terms | Trust/compliance | Terms of Service \| PeopleCore | Terms of Service |
 
@@ -43,7 +44,7 @@ Each indexable page includes:
 
 ## Internal linking strategy
 
-- Homepage links to major feature areas, `/features`, `/about`, `/faq`, `/privacy-policy`, and `/terms-of-service`.
+- Homepage links to major feature areas, `/features`, `/about`, `/faqs`, `/docs`, `/privacy-policy`, and `/terms-of-service`.
 - `/features` acts as the hub for all eight feature detail pages.
 - Each feature page links back to `/features` and to three related feature pages.
 - Related links are defined in `src/config/public-pages.ts` and rendered by `src/features/marketing/FeaturesPages.tsx`.

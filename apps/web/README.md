@@ -83,7 +83,7 @@ The `@` alias points to `src/` (see `vite.config.ts` and `tsconfig.app.json`).
 
 ## Routes
 
-Public and indexable: `/`, `/features`, `/features/:slug`, `/about`, `/faq`, `/privacy-policy`, `/terms-of-service`.
+Public and indexable: `/`, `/features`, `/features/:slug`, `/about`, `/faqs`, `/docs`, `/privacy-policy`, `/terms-of-service`.
 
 Public but `noindex`: `/login`, `/register`.
 
@@ -118,7 +118,7 @@ Known gaps: the org chart uses department data until a hierarchy API exists, and
 
 The app remains a client-rendered SPA, so SEO is handled in two layers:
 
-- `vite.config.ts` emits static HTML shells for all 14 public routes plus `private/index.html`, `404.html`, `robots.txt`, and `sitemap.xml`. Public shells contain unique titles, descriptions, canonicals, Open Graph, Twitter, verification tokens, and JSON-LD.
+- `vite.config.ts` emits static HTML shells for all 15 public routes plus `private/index.html`, `404.html`, `robots.txt`, and `sitemap.xml`. Public shells contain unique titles, descriptions, canonicals, Open Graph, Twitter, verification tokens, and JSON-LD.
 - `src/components/seo/SeoHead.tsx` updates the same tags per route after navigation and marks auth/workspace routes as `noindex, nofollow`.
 
 All canonical and social URLs come from `VITE_SITE_URL`. Set that variable in Vercel to the exact production domain before deploying. Verification tokens are optional and are only added when configured.

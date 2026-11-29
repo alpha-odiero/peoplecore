@@ -14,7 +14,8 @@ export type StructuredData = Record<string, unknown>
 const BREADCRUMB_NAMES: Record<string, string> = {
   '/features': 'Features',
   '/about': 'About',
-  '/faq': 'FAQ',
+  '/faqs': 'FAQs',
+  '/docs': 'Docs',
   '/privacy-policy': 'Privacy Policy',
   '/terms-of-service': 'Terms of Service',
 }
@@ -107,7 +108,7 @@ export function pageStructuredDataExtras(page: PublicPageMeta, siteUrl: string):
   const breadcrumbs = breadcrumbItemsForPage(page)
   if (breadcrumbs.length > 1) extras.push(breadcrumbJsonLd(breadcrumbs, siteUrl))
   if (page.path === '/') extras.push(faqPageJsonLd(HOME_FAQ))
-  if (page.path === '/faq') extras.push(faqPageJsonLd(FAQ_ITEMS))
+  if (page.path === '/faqs') extras.push(faqPageJsonLd(FAQ_ITEMS))
   return extras
 }
 

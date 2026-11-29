@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SeoHead } from '@/components/seo/SeoHead'
-import { FAQ_ITEMS, findPublicPage } from '@/config/public-pages'
+import { FAQ_ITEMS, FEATURE_PAGES, findPublicPage } from '@/config/public-pages'
 import { structuredDataForPage } from '@/lib/seo'
 import { Breadcrumbs } from './Breadcrumbs'
 
@@ -32,13 +32,13 @@ export function AboutPage() {
 }
 
 export function FaqPage() {
-  const meta = metaFor('/faq')
+  const meta = metaFor('/faqs')
   return (
     <>
       <SeoHead title={meta.title} description={meta.description} structuredData={structuredDataForPage(meta)} />
       <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]} />
-        <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900">PeopleCore FAQ</h1>
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'FAQs' }]} />
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900">PeopleCore FAQs</h1>
         <p className="mt-5 text-lg leading-8 text-slate-600">Common questions about the PeopleCore employee management workspace.</p>
         <div className="mt-10 space-y-4">
           {FAQ_ITEMS.map((item) => (
@@ -54,6 +54,72 @@ export function FaqPage() {
   )
 }
 
+export function DocsPage() {
+  const meta = metaFor('/docs')
+  const sections = [
+    {
+      title: 'Getting started',
+      body: 'Create a workspace, sign in with your workspace account, and set up your organization before adding employee records.',
+      links: [
+        { label: 'Create a workspace', to: '/register' },
+        { label: 'Sign in', to: '/login' },
+      ],
+    },
+    {
+      title: 'People and structure',
+      body: 'Maintain employee profiles, departments, and the department-based organization view from the same workspace.',
+      links: [{ label: 'Employee management', to: '/features/employee-management' }],
+    },
+    {
+      title: 'Daily HR workflows',
+      body: 'Record attendance, review leave requests, and follow approval items through the relevant PeopleCore views.',
+      links: [
+        { label: 'Attendance management', to: '/features/attendance-management' },
+        { label: 'Leave management', to: '/features/leave-management' },
+        { label: 'Approval workflows', to: '/features/approvals-and-workflows' },
+      ],
+    },
+    {
+      title: 'Visibility and security',
+      body: 'Use dashboards, reports, activity, and audit views where your role permits, with access controlled by workspace permissions.',
+      links: [{ label: 'Reports and dashboards', to: '/features/reports-and-analytics' }],
+    },
+  ]
+
+  return (
+    <>
+      <SeoHead title={meta.title} description={meta.description} structuredData={structuredDataForPage(meta)} />
+      <article className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+        <Breadcrumbs items={[{ label: 'Home', to: '/' }, { label: 'Docs' }]} />
+        <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900">PeopleCore documentation</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Practical guides for setting up a workspace, managing employee information, and running everyday HR workflows.</p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          {sections.map((section) => (
+            <section key={section.title} className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h2 className="text-lg font-bold text-slate-900">{section.title}</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{section.body}</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                {section.links.map((link) => (
+                  <Link key={link.to} to={link.to} className="text-sm font-bold text-brand-700 hover:text-brand-900">{link.label} →</Link>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <section className="mt-12">
+          <h2 className="text-2xl font-bold text-slate-900">Feature guides</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-600">Browse the full PeopleCore feature set.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {FEATURE_PAGES.map((page) => (
+              <Link key={page.path} to={page.path} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700">{page.title} →</Link>
+            ))}
+          </div>
+        </section>
+      </article>
+    </>
+  )
+}
+
 export function PrivacyPage() {
   const meta = metaFor('/privacy-policy')
   return (
@@ -64,8 +130,8 @@ export function PrivacyPage() {
         <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900">Privacy Policy</h1>
         <section className="mt-10 space-y-6 leading-7 text-slate-600">
           <div><h2 className="text-xl font-semibold text-slate-900">Information in your workspace</h2><p className="mt-2">PeopleCore stores the account and employee information that workspace members enter, including profile details, employee records, and workflow data. Access is controlled by roles and permissions.</p></div>
-          <div><h2 className="text-xl font-semibold text-slate-900">Session information</h2><p className="mt-2">The web app keeps session details, a workspace identifier, and a theme preference in the browser’s local storage. Authentication cookies are used for session refresh where supported.</p></div>
-          <div><h2 className="text-xl font-semibold text-slate-900">Analytics</h2><p className="mt-2">No analytics or advertising scripts are enabled by default. If analytics is configured for a deployment, it must be reviewed against applicable privacy requirements before use.</p></div>
+          <div><h2 className="text-xl font-semibold text-slate-900">Session information</h2><p className="mt-2">The web app keeps session details, a workspace identifier, a theme preference, and your cookie choice in the browser’s local storage. Authentication cookies are used for session refresh where supported.</p></div>
+          <div><h2 className="text-xl font-semibold text-slate-900">Analytics</h2><p className="mt-2">No analytics or advertising scripts are enabled by default. Accepting optional cookies records your preference, but does not enable tracking until an analytics provider is configured for a deployment.</p></div>
           <div><h2 className="text-xl font-semibold text-slate-900">Your controls</h2><p className="mt-2">Workspace administrators manage users, roles, and data within their tenant. Contact your workspace administrator for questions about information held in your account.</p></div>
         </section>
       </article>

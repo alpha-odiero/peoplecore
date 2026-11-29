@@ -107,7 +107,7 @@ Expected `robots.txt` behavior:
 
 Expected `sitemap.xml` behavior:
 
-- Contains 14 public HTTPS URLs.
+- Contains 15 public HTTPS URLs.
 - Contains no auth or workspace routes.
 - Contains no localhost URLs.
 - Uses the production domain consistently.
@@ -149,7 +149,8 @@ https://peoplecore-theta.vercel.app/features
 https://peoplecore-theta.vercel.app/features/employee-management
 https://peoplecore-theta.vercel.app/features/attendance-management
 https://peoplecore-theta.vercel.app/features/leave-management
-https://peoplecore-theta.vercel.app/faq
+https://peoplecore-theta.vercel.app/faqs
+https://peoplecore-theta.vercel.app/docs
 ```
 
 Do not request indexing for `/login`, `/register`, private workspace routes, or API routes.

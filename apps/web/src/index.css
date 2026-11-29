@@ -37,6 +37,14 @@ body {
   color: #e2e8f0;
 }
 * { box-sizing: border-box; }
+@keyframes peoplecore-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes peoplecore-drift { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.65; } 50% { transform: translate3d(8px, -12px, 0); opacity: 1; } }
+.animate-float { animation: peoplecore-float 7s ease-in-out infinite; }
+.animate-drift { animation: peoplecore-drift 11s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .animate-float, .animate-drift { animation: none !important; }
+}
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll table { min-width: 560px; }
 @media (max-width: 640px) {

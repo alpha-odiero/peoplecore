@@ -37,7 +37,7 @@ The NestJS backend, authentication behavior, tenant isolation, and API contracts
 The SEO implementation uses two complementary layers:
 
 1. **Build-time static shells**
-   - `vite.config.ts` generates `index.html` files for all 14 indexable routes.
+   - `vite.config.ts` generates `index.html` files for all 15 indexable routes.
    - It also generates `private/index.html`, `404.html`, `robots.txt`, and `sitemap.xml`.
    - This ensures crawlers and social scrapers receive useful HTML without executing JavaScript.
 
@@ -58,7 +58,8 @@ The SEO implementation uses two complementary layers:
 - `/features/approvals-and-workflows`
 - `/features/reports-and-analytics`
 - `/about`
-- `/faq`
+- `/faqs`
+- `/docs`
 - `/privacy-policy`
 - `/terms-of-service`
 

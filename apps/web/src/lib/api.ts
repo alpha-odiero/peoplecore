@@ -81,7 +81,6 @@ export function storeAuthResult(result: AuthResult): void {
 export function clearSession(): void {
   localStorage.removeItem(SESSION_KEY)
   localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(TENANT_KEY)
   localStorage.removeItem('ems_session')
   localStorage.removeItem('ems_users')
 }

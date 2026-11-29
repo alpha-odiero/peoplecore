@@ -57,7 +57,7 @@ export function LoginPage() {
       <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="hidden lg:block">
-            <Logo darkOnly className="h-20 w-20 rounded-2xl object-contain" />
+            <Logo darkOnly className="h-64 w-64 rounded-2xl object-contain" />
 
             <div className="mt-14 max-w-xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300">
@@ -94,7 +94,7 @@ export function LoginPage() {
           <div className="w-full">
             <div className="mx-auto w-full max-w-md">
               <div className="mb-8 lg:hidden">
-                <Logo darkOnly className="h-16 w-16 rounded-2xl object-contain" />
+                <Logo darkOnly className="h-48 w-48 rounded-2xl object-contain" />
               </div>
 
               <div className="relative rounded-[2rem] border border-white/10 bg-white/[0.96] p-8 shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-10">

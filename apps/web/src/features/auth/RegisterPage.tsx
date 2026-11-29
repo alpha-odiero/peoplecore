@@ -37,7 +37,7 @@ export function RegisterPage() {
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-16">
           <div className="mb-10">
-            <Logo darkOnly className="h-20 w-20 rounded-2xl object-contain" />
+            <Logo darkOnly className="h-64 w-64 rounded-2xl object-contain" />
           </div>
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Get started in minutes</div>

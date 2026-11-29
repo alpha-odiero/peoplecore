@@ -3,8 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { MarketingLayout } from '@/features/marketing/MarketingLayout'
+import { HomePage } from '@/features/marketing/HomePage'
 
-const HomePage = lazy(() => import('@/features/marketing/HomePage').then((m) => ({ default: m.HomePage })))
 const FeaturesPage = lazy(() => import('@/features/marketing/FeaturesPages').then((m) => ({ default: m.FeaturesPage })))
 const FeatureDetailPage = lazy(() => import('@/features/marketing/FeaturesPages').then((m) => ({ default: m.FeatureDetailPage })))
 const AboutPage = lazy(() => import('@/features/marketing/ContentPages').then((m) => ({ default: m.AboutPage })))

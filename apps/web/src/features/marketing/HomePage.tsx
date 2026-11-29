@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { SeoHead } from '@/components/seo/SeoHead'
 import { HOME_FAQ, STATIC_PUBLIC_PAGES } from '@/config/public-pages'
 import { structuredDataForPage } from '@/lib/seo'
-import heroImage from '@/assets/hero.png'
-import howItWorksImage from '@/assets/How PeopleCore Works_ Three Easy Steps.png'
 
 const home = STATIC_PUBLIC_PAGES[0]!
+const heroImage = '/hero.jpg'
+const howItWorksImage = '/how-it-works.jpg'
 
 type GlyphName = 'spark' | 'users' | 'calendar' | 'clock' | 'wallet' | 'check' | 'arrow' | 'layers' | 'shield' | 'chart' | 'route' | 'document'
 
@@ -109,7 +109,7 @@ export function HomePage() {
 
           <div className="relative lg:-rotate-1">
             <div className="animate-float relative overflow-hidden rounded-[2rem] border border-brand-100 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
-              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="w-full rounded-[1.4rem] object-contain" loading="eager" />
+              <img src={heroImage} alt="PeopleCore workspace showing employee management information" width={612} height={408} className="h-auto w-full rounded-[1.4rem] object-contain" loading="eager" fetchPriority="high" decoding="async" />
             </div>
             <span className="absolute -bottom-5 -left-5 hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-lg sm:inline-flex"><Glyph name="check" className="mr-2 h-4 w-4 text-brand-600" /> Secure workspace</span>
           </div>
@@ -187,7 +187,7 @@ export function HomePage() {
 
           <div className="relative lg:-mr-8 lg:rotate-1">
             <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-4 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
-              <img src={howItWorksImage} alt="Three easy steps for getting started with PeopleCore" className="w-full rounded-[1.4rem] object-cover" loading="lazy" />
+              <img src={howItWorksImage} alt="Three easy steps for getting started with PeopleCore" width={1200} height={675} className="h-auto w-full rounded-[1.4rem] object-cover" loading="lazy" decoding="async" />
             </div>
           </div>
         </div>

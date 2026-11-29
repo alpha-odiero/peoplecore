@@ -15,6 +15,8 @@ export interface RequestContext {
   scopes: Array<{ type: ScopeType; refId: string | null }>;
   ip?: string;
   userAgent?: string;
+  host?: string;
+  protocol?: string;
 }
 
 export const EMPTY_REQUEST_CONTEXT: RequestContext = {

@@ -13,6 +13,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { AppError } from '../../common/app-error';
 import { PinoLogger } from '../../common/pino-logger.service';
+import { getRequestContext } from '../../common/request-context.storage';
 
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -158,7 +159,13 @@ export class StorageService implements OnModuleInit {
   }
 
   private localUrl(): string {
-    return `${this.config.get<string>('PC_PUBLIC_URL') ?? 'http://localhost:3000'}/api/v1/storage`;
+    const { host, protocol } = getRequestContext();
+    const publicUrl = this.config.get<string>('PC_PUBLIC_URL') ?? 'http://localhost:3000';
+    if (host && !host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
+      const safeProtocol = protocol === 'http' || protocol === 'https' ? protocol : 'https';
+      return `${safeProtocol}://${host}/api/v1/storage`;
+    }
+    return `${publicUrl.replace(/\/$/, '')}/api/v1/storage`;
   }
 
   private resolveLocalPath(objectKey: string): string {

@@ -18,8 +18,11 @@ export class RequestContextMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
     const requestId = req.header('x-request-id') || randomUUID();
     const correlationId = req.header('x-correlation-id') || requestId;
+    const host = req.header('host');
+    const forwardedProtocol = req.header('x-forwarded-proto')?.split(',')[0]?.trim();
+    const protocol = forwardedProtocol === 'https' || forwardedProtocol === 'http' ? forwardedProtocol : req.protocol;
     const tenantSlug =
-      req.header('x-tenant-slug')?.toLowerCase() || tenantSlugFromHost(req.header('host'));
+      req.header('x-tenant-slug')?.toLowerCase() || tenantSlugFromHost(host);
 
     const context = {
       requestId,
@@ -30,6 +33,8 @@ export class RequestContextMiddleware implements NestMiddleware {
       scopes: [],
       ip: req.ip,
       userAgent: req.header('user-agent'),
+      host,
+      protocol,
     };
 
     res.setHeader('x-request-id', requestId);

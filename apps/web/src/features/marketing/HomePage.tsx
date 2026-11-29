@@ -8,7 +8,7 @@ import howItWorksImage from '@/assets/How PeopleCore Works_ Three Easy Steps.png
 
 const home = STATIC_PUBLIC_PAGES[0]!
 
-type GlyphName = 'spark' | 'users' | 'calendar' | 'clock' | 'wallet' | 'check' | 'arrow' | 'layers' | 'shield' | 'chart' | 'route' | 'document' | 'search' | 'activity'
+type GlyphName = 'spark' | 'users' | 'calendar' | 'clock' | 'wallet' | 'check' | 'arrow' | 'layers' | 'shield' | 'chart' | 'route' | 'document'
 
 const GLYPHS: Record<GlyphName, ReactNode> = {
   spark: <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />,
@@ -23,8 +23,6 @@ const GLYPHS: Record<GlyphName, ReactNode> = {
   chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
   route: <><circle cx="6" cy="6" r="2" /><circle cx="18" cy="18" r="2" /><path d="M8 6h5a4 4 0 0 1 0 8h-2a4 4 0 0 0 0 4h5" /></>,
   document: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></>,
-  search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-  activity: <><path d="M3 12h4l3-8 4 16 3-8h4" /></>,
 }
 
 function Glyph({ name, className = 'h-5 w-5' }: { name: GlyphName; className?: string }) {
@@ -33,27 +31,6 @@ function Glyph({ name, className = 'h-5 w-5' }: { name: GlyphName; className?: s
       {GLYPHS[name]}
     </svg>
   )
-}
-
-function WindowChrome({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={`overflow-hidden rounded-[1.6rem] border border-slate-200 bg-white shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)] ${className}`}>
-      <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-brand-300" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-200" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-200" />
-        </div>
-        <span className="truncate text-[11px] font-semibold text-slate-500">{title}</span>
-        <span className="rounded-full bg-brand-50 px-2 py-1 text-[10px] font-bold text-brand-700">PeopleCore</span>
-      </div>
-      {children}
-    </div>
-  )
-}
-
-function Avatar({ initials, tone }: { initials: string; tone: string }) {
-  return <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${tone}`}>{initials}</span>
 }
 
 const featureCards = [
@@ -91,13 +68,6 @@ const workflowSteps = [
   { title: 'Set Up Your Organization', description: 'Configure your organization, departments, and employee information.', glyph: 'layers' as GlyphName },
   { title: 'Manage Your Workforce', description: 'Use PeopleCore to manage employee records, attendance, leave, and HR activities.', glyph: 'users' as GlyphName },
   { title: 'Keep Your Team Organized', description: 'Access useful workforce information through a centralized and secure system.', glyph: 'chart' as GlyphName },
-]
-
-const directoryRows = [
-  { initials: 'MC', name: 'Maya Chen', department: 'People', role: 'HR Manager', status: 'Active', tone: 'bg-brand-100 text-brand-700' },
-  { initials: 'DB', name: 'Daniel Brooks', department: 'Engineering', role: 'Engineering Lead', status: 'Active', tone: 'bg-sky-100 text-sky-700' },
-  { initials: 'PN', name: 'Priya Nair', department: 'Finance', role: 'Payroll Specialist', status: 'On leave', tone: 'bg-amber-100 text-amber-700' },
-  { initials: 'SM', name: 'Sofia Martinez', department: 'Operations', role: 'Operations Analyst', status: 'Active', tone: 'bg-emerald-100 text-emerald-700' },
 ]
 
 export function HomePage() {
@@ -138,10 +108,8 @@ export function HomePage() {
           </div>
 
           <div className="relative lg:-rotate-1">
-            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-brand-100 bg-gradient-to-br from-white via-brand-50 to-brand-100 p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
-              <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand-200/50 blur-3xl" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-12 h-52 w-52 rounded-full bg-brand-300/40 blur-3xl" />
-              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="relative w-full rounded-[1.4rem] object-contain" loading="eager" />
+            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-brand-100 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
+              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="w-full rounded-[1.4rem] object-contain" loading="eager" />
             </div>
             <span className="absolute -bottom-5 -left-5 hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-lg sm:inline-flex"><Glyph name="check" className="mr-2 h-4 w-4 text-brand-600" /> Secure workspace</span>
           </div>
@@ -171,89 +139,31 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-white py-20 sm:py-24 lg:py-28">
-        <svg aria-hidden="true" viewBox="0 0 900 760" fill="none" className="pointer-events-none absolute -left-64 top-10 hidden h-[720px] w-[900px] lg:block">
-          <path d="M0 0H540C650 0 726 72 762 182C798 292 892 330 868 450C844 570 690 556 576 640C462 724 438 760 292 760H0V0Z" fill="#FFF7ED" />
-          <path d="M0 0H406C490 70 474 166 536 244C598 322 706 300 716 420C726 540 590 574 486 638C382 702 352 740 240 760H0V0Z" fill="#FDBA74" fillOpacity="0.55" />
-        </svg>
-
-        <div className="relative mx-auto grid max-w-[1200px] gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="relative lg:-rotate-1">
-            <div className="animate-float">
-              <WindowChrome title="Employee directory">
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">People</p>
-                      <p className="mt-1 text-lg font-bold tracking-tight text-slate-900">Employee directory</p>
-                    </div>
-                    <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] text-slate-400"><Glyph name="search" className="h-3.5 w-3.5" /> Search employees</div>
-                  </div>
-                  <div className="table-scroll mt-4 rounded-xl border border-slate-200">
-                    <table className="w-full min-w-[420px] text-left">
-                      <caption className="sr-only">Example employee directory in PeopleCore</caption>
-                      <thead>
-                        <tr className="border-b border-slate-100 bg-slate-50 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          <th scope="col" className="px-3 py-2">Employee</th>
-                          <th scope="col" className="px-3 py-2">Department</th>
-                          <th scope="col" className="px-3 py-2">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {directoryRows.map((row) => (
-                          <tr key={row.name} className="border-b border-slate-100 last:border-0">
-                            <td className="px-3 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <Avatar initials={row.initials} tone={row.tone} />
-                                <span className="min-w-0">
-                                  <span className="block truncate text-[11px] font-bold text-slate-800">{row.name}</span>
-                                  <span className="block truncate text-[9px] text-slate-500">{row.role}</span>
-                                </span>
-                              </div>
-                            </td>
-                            <td className="px-3 py-3 text-[10px] text-slate-600">{row.department}</td>
-                            <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] font-bold ${row.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{row.status}</span></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="mt-4 grid grid-cols-3 gap-2.5">
-                    {[
-                      { label: 'Departments', value: '18' },
-                      { label: 'Open roles', value: '7' },
-                      { label: 'Pending leave', value: '12' },
-                    ].map((item) => (
-                      <div key={item.label} className="rounded-xl bg-brand-50 p-3">
-                        <p className="text-[10px] font-medium text-brand-700">{item.label}</p>
-                        <p className="mt-1 text-lg font-bold text-brand-900">{item.value}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </WindowChrome>
-            </div>
-          </div>
-
-          <div>
+      <section className="bg-white py-20 sm:py-24 lg:py-28">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700">One connected workspace</p>
             <h2 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl">Everything Your Team Needs, In One Place</h2>
             <p className="mt-6 text-base leading-8 text-slate-600">PeopleCore brings the everyday work of employee management together, so your team can move from records to workflows to reporting without losing context.</p>
-            <ul className="mt-8 space-y-4">
-              {showcaseBenefits.map((benefit) => (
-                <li key={benefit} className="flex items-start gap-3 text-sm leading-7 text-slate-700">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"><Glyph name="check" className="h-3.5 w-3.5" /></span>
-                  {benefit}
-                </li>
-              ))}
-            </ul>
-            <Link to="/features" className="mt-9 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Explore PeopleCore <Glyph name="arrow" className="h-4 w-4" /></Link>
+          </div>
+
+          <div className="mx-auto mt-14 grid max-w-4xl gap-4 sm:grid-cols-2">
+            {showcaseBenefits.map((benefit) => (
+              <div key={benefit} className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-left">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700"><Glyph name="check" className="h-4 w-4" /></span>
+                <span className="text-sm font-semibold leading-7 text-slate-700">{benefit}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link to="/features" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:-translate-y-0.5 hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">Explore PeopleCore <Glyph name="arrow" className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
 
       <section className="bg-white py-20 sm:py-24 lg:py-28">
-        <div className="mx-auto grid max-w-[1200px] gap-14 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <div className="mx-auto grid max-w-[1200px] gap-14 px-4 sm:px-6 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-700">Simple by design</p>
             <h2 className="mt-4 text-4xl font-bold leading-tight tracking-tight text-slate-950 sm:text-5xl">How Does PeopleCore Work?</h2>
@@ -275,8 +185,8 @@ export function HomePage() {
             </ol>
           </div>
 
-          <div className="relative lg:rotate-1">
-            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
+          <div className="relative lg:-mr-8 lg:rotate-1">
+            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-4 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
               <img src={howItWorksImage} alt="Three easy steps for getting started with PeopleCore" className="w-full rounded-[1.4rem] object-cover" loading="lazy" />
             </div>
           </div>

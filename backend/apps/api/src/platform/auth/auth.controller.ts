@@ -59,6 +59,7 @@ export class AuthController {
     return issued.result;
   }
 
+  @Public()
   @HttpCode(204)
   @Post('logout')
   async logout(

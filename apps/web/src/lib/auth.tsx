@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { authApi, clearSession, getStoredUser, storeAuthResult, type AuthResult, type AuthUser } from './api'
+import { authApi, clearSession, getStoredUser, hasStoredSession, storeAuthResult, type AuthResult, type AuthUser } from './api'
 
 export type User = AuthUser
 
@@ -21,8 +21,16 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+function readInitialUser(): User | null {
+  if (!hasStoredSession()) {
+    clearSession()
+    return null
+  }
+  return getStoredUser()
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => getStoredUser())
+  const [user, setUser] = useState<User | null>(readInitialUser)
 
   const applyResult = useCallback((result: AuthResult) => {
     storeAuthResult(result)
@@ -30,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!getStoredUser()) return
+    if (!hasStoredSession()) return
     authApi.me()
       .then((current) => {
         setUser((previous) => (previous ? { ...previous, ...current } : current))

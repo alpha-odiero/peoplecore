@@ -3,6 +3,7 @@ const DEFAULT_TENANT_SLUG = import.meta.env.VITE_TENANT_SLUG ?? 'demo'
 const TOKEN_KEY = 'ems_access_token'
 const SESSION_KEY = 'ems_auth_session'
 const TENANT_KEY = 'ems_tenant_slug'
+const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/forgot-password', '/auth/reset-password', '/auth/logout']
 
 export type AuthUser = {
   id: string
@@ -52,10 +53,21 @@ function readSession(): StoredSession | null {
   }
 }
 
+function isPublicAuthPath(path: string): boolean {
+  return PUBLIC_AUTH_PATHS.some((publicPath) => path === publicPath || path.startsWith(`${publicPath}?`))
+}
+
+export function hasStoredSession(): boolean {
+  const session = readSession()
+  const token = localStorage.getItem(TOKEN_KEY)
+  return !!session && !!token && session.accessToken === token
+}
+
 export function getToken(): string | null {
   const session = readSession()
-  if (session && session.expiresAt > Date.now()) return session.accessToken
-  return localStorage.getItem(TOKEN_KEY)
+  if (!session || session.expiresAt <= Date.now()) return null
+  if (localStorage.getItem(TOKEN_KEY) !== session.accessToken) return null
+  return session.accessToken
 }
 
 export function getStoredUser(): AuthUser | null {
@@ -189,7 +201,15 @@ function withTimeout(signal?: AbortSignal | null): { signal: AbortSignal; cleanu
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { auth = true, retry = true, headers, ...rest } = options
+  const publicAuth = isPublicAuthPath(path)
+  const canRefresh = auth && retry && !publicAuth
   const token = getToken()
+  if (canRefresh && !token) {
+    const refreshed = await refreshAccessToken()
+    if (refreshed) return api<T>(path, { ...options, retry: false })
+    clearSession()
+    throw new ApiError('Authentication required', 401, { message: 'Authentication required' })
+  }
   const csrf = getCsrfToken()
   const method = (rest.method ?? 'GET').toUpperCase()
   const timeout = withTimeout(rest.signal)
@@ -201,15 +221,15 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       signal: timeout.signal,
       headers: {
         ...baseHeaders(headers),
-        ...(auth && token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(csrf && method !== 'GET' && method !== 'HEAD' ? { 'X-CSRF-Token': csrf } : {}),
+        ...(auth && !publicAuth && token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(csrf && !publicAuth && method !== 'GET' && method !== 'HEAD' ? { 'X-CSRF-Token': csrf } : {}),
       },
     })
   } finally {
     timeout.cleanup()
   }
 
-  if (response.status === 401 && auth && retry && !path.startsWith('/auth/')) {
+  if (response.status === 401 && canRefresh) {
     const refreshed = await refreshAccessToken()
     if (refreshed) return api<T>(path, { ...options, retry: false })
     clearSession()

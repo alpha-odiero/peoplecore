@@ -6,7 +6,7 @@ PeopleCore is the React admin workspace for the employment/HR platform. It is in
 
 The frontend is API-backed. Authentication, employee data, dashboards, approvals, leave, attendance, payroll, recruiting, performance, reports, activity, tasks, calendar, onboarding, org chart, and notifications call `/api/v1` through the typed client in `src/lib/api.ts`.
 
-Frontend verification: `npm run typecheck` and `npm run build` pass. The production build emits only dependency-comment and chunk-size warnings.
+Frontend verification: `npm run typecheck` and `npm run build` pass. The production build emits only dependency-comment and chunk-size warnings. The UI uses an orange brand palette with light/dark logo assets and a favicon that follows the selected theme.
 
 ## Tech stack
 
@@ -25,14 +25,14 @@ Frontend verification: `npm run typecheck` and `npm run build` pass. The product
 .
 ├── apps/
 │   └── web/                  # React admin frontend
-│       ├── public assets     # served through Vite
+│       ├── vercel.json       # SPA rewrite for Vercel deployments
 │       └── src/
 │           ├── app/          # Route definitions (App.tsx)
-│           ├── assets/       # Images, including PeopleCore.png logo
+│           ├── assets/       # Light and dark logo images
 │           ├── components/
 │           │   ├── auth/     # ProtectedRoute
 │           │   ├── layout/   # AppLayout (sidebar, header, command palette, notification bell)
-│           │   └── ui/       # Button, Input, Modal, PageHeader, StatCard
+│           │   └── ui/       # Button, Input, Logo, Modal, PageHeader, StatCard
 │           ├── features/     # One folder per product area
 │           ├── lib/          # auth context and API client
 │           ├── index.css     # Tailwind theme and global styles
@@ -70,12 +70,13 @@ cd apps/web
 cp .env.example .env
 ```
 
-| Variable              | Default                        | Description                           |
-| --------------------- | ------------------------------ | ------------------------------------- |
-| `VITE_API_BASE_URL`   | `http://localhost:3000/api/v1` | Base URL used by `src/lib/api.ts`     |
-| `VITE_API_TIMEOUT_MS` | `90000`                        | Request timeout used by `apiClient`   |
+| Variable              | Default                        | Description                              |
+| --------------------- | ------------------------------ | ---------------------------------------- |
+| `VITE_API_BASE_URL`   | `http://localhost:3000/api/v1` | Base URL used by `src/lib/api.ts`        |
+| `VITE_API_TIMEOUT_MS` | `90000`                        | Request timeout used by `apiClient`      |
+| `VITE_TENANT_SLUG`    | `demo`                         | Workspace slug sent when none is stored   |
 
-Production builds without `VITE_API_BASE_URL` use `https://peoplecore-duam.onrender.com/api/v1`.
+Production builds without `VITE_API_BASE_URL` use `https://peoplecore-duam.onrender.com/api/v1`. Set these values at build time for Vercel deployments.
 
 ### Scripts
 
@@ -93,6 +94,7 @@ Run these from `apps/web`:
 - `/login` and `/register` are public; all other routes sit behind `ProtectedRoute` and redirect to `/login` when signed out.
 - `src/lib/auth.tsx` calls `authApi.login()`, `authApi.register()`, `authApi.me()`, and `authApi.logout()`.
 - The access token, tenant slug, and session user are cached in `localStorage` under `ems_access_token`, `ems_tenant_slug`, and `ems_auth_session`.
+- The tenant slug survives logout so signing back in with the same credentials targets the original workspace instead of the default `demo` tenant.
 - On app load, `authApi.me()` refreshes the current user and clears stale sessions on failure.
 - `useAuth().hasPermission(...)` controls permission-gated navigation and actions. Frontend aliases map legacy permission names to backend names.
 
@@ -133,9 +135,17 @@ Known frontend gaps:
 - Org chart uses the department API; a true hierarchy endpoint is not implemented yet.
 - Reports derive values from existing APIs; a dedicated reporting aggregate endpoint is not implemented yet.
 
+## Deployment
+
+Deploy `apps/web` with the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory. `apps/web/vercel.json` rewrites all paths to `index.html` so React Router resolves direct loads and reloads of routes such as `/employees` and `/login`.
+
+The API base URL and tenant fallback are compiled into the bundle, so set `VITE_API_BASE_URL` and `VITE_TENANT_SLUG` in the hosting project before building.
+
 ## Troubleshooting
 
 - **`npm error enoent ... package.json`** — you are in the wrong folder; run commands from `apps/web`.
+- **404 on reload or direct route access** — confirm `apps/web/vercel.json` is present and the deployment uses `apps/web` as its root directory.
+- **Invalid email or password when signing back in** — check `VITE_TENANT_SLUG` matches the workspace when signing in from a browser with no cached tenant.
 - **Port 5173 already in use** — stop the other process or change `server.port` in `apps/web/vite.config.ts`.
 - **Styles look wrong** — ensure `npm install` completed and `src/index.css` is imported in `src/main.tsx`.
 - **`401` after starting the backend** — rerun backend seed and confirm the app sends the tenant configured by the backend environment.

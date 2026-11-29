@@ -138,8 +138,10 @@ export function HomePage() {
           </div>
 
           <div className="relative lg:-rotate-1">
-            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
-              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="w-full rounded-[1.4rem] object-cover" loading="eager" />
+            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-brand-100 bg-gradient-to-br from-white via-brand-50 to-brand-100 p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
+              <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand-200/50 blur-3xl" />
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-12 h-52 w-52 rounded-full bg-brand-300/40 blur-3xl" />
+              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="relative w-full rounded-[1.4rem] object-contain" loading="eager" />
             </div>
             <span className="absolute -bottom-5 -left-5 hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-lg sm:inline-flex"><Glyph name="check" className="mr-2 h-4 w-4 text-brand-600" /> Secure workspace</span>
           </div>

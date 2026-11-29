@@ -101,6 +101,12 @@ export function clearSession(): void {
   localStorage.removeItem('ems_users')
 }
 
+function redirectToLogin(): void {
+  if (typeof window === 'undefined') return
+  const returnTo = `${window.location.pathname}${window.location.search}`
+  window.location.assign(`/login?redirect=${encodeURIComponent(returnTo)}`)
+}
+
 function getCsrfToken(): string | null {
   const match = document.cookie.match(/(?:^|;\s*)pc_csrf=([^;]+)/)
   return match ? decodeURIComponent(match[1] ?? '') : null
@@ -212,7 +218,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const refreshed = await refreshAccessToken()
     if (refreshed) return api<T>(path, { ...options, retry: false })
     clearSession()
-    throw new ApiError('Authentication required', 401, { message: 'Authentication required' })
+    redirectToLogin()
+    throw new ApiError('Your session has expired. Please sign in again.', 401, { message: 'Authentication required' })
   }
   const csrf = getCsrfToken()
   const method = (rest.method ?? 'GET').toUpperCase()
@@ -237,6 +244,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const refreshed = await refreshAccessToken()
     if (refreshed) return api<T>(path, { ...options, retry: false })
     clearSession()
+    redirectToLogin()
+    throw new ApiError('Your session has expired. Please sign in again.', 401, { message: 'Authentication required' })
   }
 
   const data = await parseResponse(response)

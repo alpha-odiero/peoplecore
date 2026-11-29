@@ -109,17 +109,18 @@ export class AuthController {
   }
 
   private clearSessionCookies(response: Response): void {
-    const options = { path: '/', domain: this.config.get<string>('PC_COOKIE_DOMAIN') || undefined };
+    const options = this.cookieOptions(0, true);
     response.clearCookie('pc_refresh', options);
     response.clearCookie('pc_csrf', options);
   }
 
   private cookieOptions(maxAge: number, httpOnly: boolean): Record<string, unknown> {
+    const production = this.config.get('NODE_ENV') === 'production';
     return {
       httpOnly,
-      secure: this.booleanConfig('PC_COOKIE_SECURE'),
-      sameSite: this.config.get<'strict' | 'lax' | 'none'>('PC_COOKIE_SAME_SITE') ?? 'strict',
-      domain: this.config.get<string>('PC_COOKIE_DOMAIN') || undefined,
+      secure: production || this.booleanConfig('PC_COOKIE_SECURE'),
+      sameSite: production ? 'none' : this.config.get<'strict' | 'lax' | 'none'>('PC_COOKIE_SAME_SITE') ?? 'strict',
+      domain: production ? undefined : this.config.get<string>('PC_COOKIE_DOMAIN') || undefined,
       path: '/',
       maxAge,
     };

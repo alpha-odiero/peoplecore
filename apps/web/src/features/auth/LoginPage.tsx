@@ -26,7 +26,9 @@ export function LoginPage() {
     try {
       await login(email, password, tenantSlug.trim())
       toast.success('Welcome back!')
-      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/dashboard'
+      const queryRedirect = new URLSearchParams(location.search).get('redirect')
+      const safeRedirect = queryRedirect?.startsWith('/') && !queryRedirect.startsWith('//') ? queryRedirect : '/dashboard'
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? safeRedirect
       navigate(from, { replace: true })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to sign in')

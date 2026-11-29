@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '@/lib/auth'
 import { notificationsApi, type NotificationRecord } from '@/lib/api'
-import logo from '@/assets/PeopleCore.png'
+import { Logo } from '@/components/ui/Logo'
 
 type IconProps = { className?: string }
 const I = ({ d, className }: { d: string; className?: string }) => <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={d}/></svg>
@@ -88,7 +88,7 @@ export function AppLayout() {
         {mobileOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setMobileOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-slate-200/80 bg-white/95 backdrop-blur transition-transform md:static md:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex h-full flex-col">
-            <div className="px-4 py-2"><img src={logo} alt="PeopleCore" className="mx-auto w-4/5 object-contain" /></div>
+            <div className="px-4 py-2"><Logo className="mx-auto w-4/5 object-contain" /></div>
             <nav className="flex-1 overflow-y-auto px-3 pb-4">
               {['Overview', 'Core HR', 'Workflows', 'Talent', 'Administration'].map((section) => {
                 const items = visibleNav.filter((n) => n.section === section)

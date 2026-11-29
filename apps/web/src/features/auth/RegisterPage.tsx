@@ -3,7 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '@/lib/auth'
-import logo from '@/assets/PeopleCore.png'
+import { Logo } from '@/components/ui/Logo'
 
 export function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
@@ -37,7 +37,7 @@ export function RegisterPage() {
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-16">
           <div className="mb-10">
-            <img src={logo} alt="PeopleCore" className="h-20 w-20 rounded-2xl object-contain" />
+            <Logo darkOnly className="h-20 w-20 rounded-2xl object-contain" />
           </div>
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Get started in minutes</div>

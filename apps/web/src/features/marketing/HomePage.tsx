@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { SeoHead } from '@/components/seo/SeoHead'
 import { HOME_FAQ, STATIC_PUBLIC_PAGES } from '@/config/public-pages'
 import { structuredDataForPage } from '@/lib/seo'
+import heroImage from '@/assets/hero.png'
+import howItWorksImage from '@/assets/How PeopleCore Works_ Three Easy Steps.png'
 
 const home = STATIC_PUBLIC_PAGES[0]!
 
@@ -136,89 +138,10 @@ export function HomePage() {
           </div>
 
           <div className="relative lg:-rotate-1">
-            <div className="animate-float">
-              <WindowChrome title="Workspace overview">
-                <div className="grid sm:grid-cols-[8.5rem_1fr]">
-                  <nav aria-label="Workspace preview" className="hidden flex-col gap-1 border-r border-slate-100 bg-slate-50/60 p-3 sm:flex">
-                    {[
-                      { label: 'Overview', glyph: 'chart' as GlyphName },
-                      { label: 'Employees', glyph: 'users' as GlyphName },
-                      { label: 'Attendance', glyph: 'calendar' as GlyphName },
-                      { label: 'Leave', glyph: 'clock' as GlyphName },
-                      { label: 'Approvals', glyph: 'check' as GlyphName },
-                    ].map((item, index) => (
-                      <div key={item.label} className={`flex items-center gap-2 rounded-lg px-3 py-2 text-[11px] font-semibold ${index === 0 ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500'}`}>
-                        <Glyph name={item.glyph} className="h-3.5 w-3.5" />
-                        {item.label}
-                      </div>
-                    ))}
-                  </nav>
-                  <div className="min-w-0 p-4 sm:p-5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Overview</p>
-                        <p className="mt-1 text-lg font-bold tracking-tight text-slate-900">Good morning, Alex</p>
-                      </div>
-                      <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Workspace active</span>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-3 gap-2.5">
-                      {[
-                        { label: 'Total employees', value: '248', glyph: 'users' as GlyphName },
-                        { label: 'Attendance', value: '94%', glyph: 'calendar' as GlyphName },
-                        { label: 'Leave requests', value: '12', glyph: 'clock' as GlyphName },
-                      ].map((stat) => (
-                        <div key={stat.label} className="rounded-xl border border-slate-200 bg-white p-3">
-                          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Glyph name={stat.glyph} className="h-3.5 w-3.5" /></div>
-                          <p className="mt-3 truncate text-[10px] font-medium text-slate-500">{stat.label}</p>
-                          <p className="mt-0.5 text-base font-bold text-slate-900">{stat.value}</p>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-[1.25fr_0.75fr]">
-                      <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <div className="flex items-center justify-between">
-                          <p className="text-[11px] font-bold text-slate-700">Attendance trend</p>
-                          <span className="text-[10px] font-semibold text-brand-700">This week</span>
-                        </div>
-                        <div className="mt-3 flex h-24 items-end gap-2">
-                          {[42, 58, 50, 70, 62, 82, 74].map((height, index) => (
-                            <span key={index} style={{ height: `${height}%` }} className="flex-1 rounded-t-md bg-brand-500/85" />
-                          ))}
-                        </div>
-                        <div className="mt-2 flex justify-between text-[9px] font-medium text-slate-400"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
-                      </div>
-                      <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <p className="text-[11px] font-bold text-slate-700">Today</p>
-                        <p className="mt-4 text-3xl font-bold tracking-tight text-slate-900">94%</p>
-                        <p className="mt-1 text-[10px] text-slate-500">Employees present</p>
-                        <div className="mt-4 h-2 overflow-hidden rounded-full bg-brand-100"><div className="h-full w-[94%] rounded-full bg-brand-600" /></div>
-                        <div className="mt-4 space-y-2 text-[10px] text-slate-500">
-                          <p className="flex justify-between"><span>Present</span><span className="font-bold text-slate-700">233</span></p>
-                          <p className="flex justify-between"><span>On leave</span><span className="font-bold text-slate-700">12</span></p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
-                      <p className="border-b border-slate-100 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700">Recent activity</p>
-                      {[
-                        { label: 'Leave request approved', detail: 'Priya Nair · 9:24 AM', tone: 'bg-emerald-500' },
-                        { label: 'Employee profile added', detail: 'Jordan Lee · Yesterday', tone: 'bg-brand-500' },
-                        { label: 'Department updated', detail: 'Operations · Yesterday', tone: 'bg-sky-500' },
-                      ].map((row) => (
-                        <div key={row.label} className="flex items-center gap-2 border-b border-slate-100 px-3 py-2.5 last:border-0">
-                          <span className={`h-1.5 w-1.5 rounded-full ${row.tone}`} />
-                          <span className="min-w-0 flex-1 truncate text-[10px] font-semibold text-slate-700">{row.label}</span>
-                          <span className="hidden truncate text-[9px] text-slate-400 sm:block">{row.detail}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </WindowChrome>
+            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
+              <img src={heroImage} alt="PeopleCore workspace showing employee management information" className="w-full rounded-[1.4rem] object-cover" loading="eager" />
             </div>
+            <span className="absolute -bottom-5 -left-5 hidden rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-lg sm:inline-flex"><Glyph name="check" className="mr-2 h-4 w-4 text-brand-600" /> Secure workspace</span>
           </div>
         </div>
       </section>
@@ -351,51 +274,8 @@ export function HomePage() {
           </div>
 
           <div className="relative lg:rotate-1">
-            <div className="animate-float">
-              <WindowChrome title="People overview">
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-700">Team records</p>
-                      <p className="mt-1 text-xs text-slate-500">Example data for demonstration</p>
-                    </div>
-                    <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">All departments</span>
-                  </div>
-                  <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[10px] text-slate-400"><Glyph name="search" className="h-3.5 w-3.5" /> Search by name, role, or department</div>
-                  <div className="table-scroll mt-4 rounded-xl border border-slate-200">
-                    <table className="w-full min-w-[430px] text-left">
-                      <caption className="sr-only">Example people overview in PeopleCore</caption>
-                      <thead>
-                        <tr className="border-b border-slate-100 bg-slate-50 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          <th scope="col" className="px-3 py-2">Employee</th>
-                          <th scope="col" className="px-3 py-2">Department</th>
-                          <th scope="col" className="px-3 py-2">Job title</th>
-                          <th scope="col" className="px-3 py-2">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {directoryRows.map((row) => (
-                          <tr key={`preview-${row.name}`} className="border-b border-slate-100 last:border-0">
-                            <td className="px-3 py-3">
-                              <div className="flex items-center gap-2.5">
-                                <Avatar initials={row.initials} tone={row.tone} />
-                                <span className="truncate text-[11px] font-bold text-slate-800">{row.name}</span>
-                              </div>
-                            </td>
-                            <td className="px-3 py-3 text-[10px] text-slate-600">{row.department}</td>
-                            <td className="px-3 py-3 text-[10px] text-slate-600">{row.role}</td>
-                            <td className="px-3 py-3"><span className={`rounded-full px-2 py-1 text-[9px] font-bold ${row.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>{row.status}</span></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between text-[10px] text-slate-500">
-                    <span>Showing 4 of 248 employees</span>
-                    <span className="inline-flex items-center gap-1 font-bold text-brand-700"><Glyph name="activity" className="h-3.5 w-3.5" /> Updated just now</span>
-                  </div>
-                </div>
-              </WindowChrome>
+            <div className="animate-float relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-3 shadow-[0_35px_90px_-40px_rgba(15,23,42,0.45)]">
+              <img src={howItWorksImage} alt="Three easy steps for getting started with PeopleCore" className="w-full rounded-[1.4rem] object-cover" loading="lazy" />
             </div>
           </div>
         </div>

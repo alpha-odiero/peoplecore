@@ -22,9 +22,15 @@ export class TenantGuard implements CanActivate {
       context.getClass(),
     ]);
     const requestContext = getRequestContext();
-    const bodySlug = (request.body as { tenantSlug?: string } | undefined)?.tenantSlug;
-    const headerSlug = request.header('x-tenant-slug')?.toLowerCase();
-    let slug = requestContext.tenantSlug || headerSlug || bodySlug?.toLowerCase();
+    const rawBodySlug = (request.body as { tenantSlug?: unknown } | undefined)?.tenantSlug;
+    const bodySlug = typeof rawBodySlug === 'string' ? rawBodySlug.trim().toLowerCase() : undefined;
+    const headerSlug = request.header('x-tenant-slug')?.trim().toLowerCase();
+    const path = (request.originalUrl.split('?')[0] ?? request.path).replace(/\/+$/, '');
+    const publicAuthSlug =
+      isPublic && (path.endsWith('/auth/login') || path.endsWith('/auth/forgot-password'));
+    let slug = publicAuthSlug
+      ? bodySlug || headerSlug || requestContext.tenantSlug
+      : requestContext.tenantSlug || headerSlug || bodySlug;
 
     if (!slug && process.env.NODE_ENV !== 'production') {
       slug = process.env.PC_DEFAULT_TENANT_SLUG ?? 'demo';

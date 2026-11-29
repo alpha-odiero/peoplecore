@@ -78,6 +78,10 @@ export function getTenantSlug(): string {
   return localStorage.getItem(TENANT_KEY) ?? DEFAULT_TENANT_SLUG
 }
 
+export function getSavedTenantSlug(): string {
+  return localStorage.getItem(TENANT_KEY) ?? ''
+}
+
 export function storeAuthResult(result: AuthResult): void {
   const displayName = result.user.name ?? [result.user.firstName, result.user.lastName].filter(Boolean).join(' ')
   const session: StoredSession = {
@@ -259,9 +263,19 @@ export const apiClient = {
 
 export const authApi = {
   login: (email: string, password: string, tenantSlug?: string) =>
-    apiClient.post<AuthResult>('/auth/login', { email, password, tenantSlug }),
+    apiClient.post<AuthResult>(
+      '/auth/login',
+      { email, password, tenantSlug: tenantSlug || undefined },
+      tenantSlug ? { headers: { 'X-Tenant-Slug': tenantSlug } } : undefined,
+    ),
   register: (name: string, tenantName: string, email: string, password: string) =>
     apiClient.post<AuthResult>('/auth/register', { name, tenantName, email, password }),
+  forgotPassword: (email: string, tenantSlug?: string) =>
+    apiClient.post<{ accepted: true }>(
+      '/auth/forgot-password',
+      { email, tenantSlug: tenantSlug || undefined },
+      tenantSlug ? { headers: { 'X-Tenant-Slug': tenantSlug } } : undefined,
+    ),
   me: async () => {
     const user = await apiClient.get<AuthUser>('/auth/me')
     return {

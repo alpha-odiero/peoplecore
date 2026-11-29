@@ -76,6 +76,23 @@ describe('Auth (e2e)', () => {
       .expect(401);
   });
 
+  it('logs in from a fresh device using the explicit tenant slug', async () => {
+    const http = request(app.getHttpServer());
+    const login = await http
+      .post('/api/v1/auth/login')
+      .set('X-Tenant-Slug', 'demo')
+      .send({ email, password, tenantSlug })
+      .expect(201);
+    expect(login.body.data.tenantSlug).toBe(tenantSlug);
+    expect(login.body.data.user.email).toBe(email);
+
+    await http
+      .post('/api/v1/auth/forgot-password')
+      .set('X-Tenant-Slug', 'demo')
+      .send({ email, tenantSlug })
+      .expect(202);
+  });
+
   it('creates organization and employee records with full auditability', async () => {
     const http = request(app.getHttpServer());
     const headers = {

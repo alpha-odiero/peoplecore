@@ -88,7 +88,7 @@ export function AppLayout() {
         {mobileOpen && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setMobileOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 w-72 border-r border-slate-200/80 bg-white/95 backdrop-blur transition-transform md:static md:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
           <div className="flex h-full flex-col">
-            <div className="px-4 py-2"><Logo className="mx-auto w-4/5 object-contain" /></div>
+            <div className="px-4 py-2"><Logo className="mx-auto h-16 w-auto object-contain" /></div>
             <nav className="flex-1 overflow-y-auto px-3 pb-4">
               {['Overview', 'Core HR', 'Workflows', 'Talent', 'Administration'].map((section) => {
                 const items = visibleNav.filter((n) => n.section === section)

@@ -33,7 +33,7 @@ export function RegisterPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(79,124,255,0.25),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.18),_transparent_50%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(249,115,22,0.25),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(251,146,60,0.18),_transparent_50%)]" />
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-16">
           <div className="mb-10">
@@ -41,7 +41,7 @@ export function RegisterPage() {
           </div>
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Get started in minutes</div>
-            <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">Create your <span className="bg-gradient-to-r from-brand-300 to-indigo-300 bg-clip-text text-transparent">workspace.</span></h1>
+            <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">Create your <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">workspace.</span></h1>
             <p className="mt-6 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">Set up your admin account and start managing employees, departments, and HR workflows in one place.</p>
           </div>
         </div>

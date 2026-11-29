@@ -48,11 +48,11 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#070b14]">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(79,124,255,0.28),transparent_45%),radial-gradient(ellipse_at_80%_10%,rgba(139,92,246,0.18),transparent_40%),radial-gradient(ellipse_at_80%_80%,rgba(59,130,246,0.14),transparent_45%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(249,115,22,0.28),transparent_45%),radial-gradient(ellipse_at_80%_10%,rgba(251,146,60,0.18),transparent_40%),radial-gradient(ellipse_at_80%_80%,rgba(234,88,12,0.16),transparent_45%)]" />
       <div className="absolute inset-0 opacity-[0.15]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
       <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
-      <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-3xl" />
-      <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-cyan-500/10 blur-3xl" />
+      <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-brand-500/10 blur-3xl" />
+      <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-400/10 blur-3xl" />
 
       <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -65,7 +65,7 @@ export function LoginPage() {
                 Secure workspace access
               </div>
               <h1 className="mt-6 text-5xl font-bold leading-[1.1] tracking-tight text-white xl:text-6xl">
-                The smarter way to <span className="bg-gradient-to-r from-brand-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">manage your team.</span>
+                The smarter way to <span className="bg-gradient-to-r from-brand-200 via-brand-300 to-brand-400 bg-clip-text text-transparent">manage your team.</span>
               </h1>
               <p className="mt-6 max-w-lg text-lg leading-8 text-slate-300/90">
                 Streamline HR operations, track employee lifecycles, and make confident decisions — all from one beautiful workspace.
@@ -138,7 +138,7 @@ export function LoginPage() {
                     <button type="button" onClick={onForgotPassword} className="font-medium text-brand-600 hover:text-brand-700">Forgot password?</button>
                   </div>
 
-                  <button type="submit" disabled={loading} className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-indigo-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-600/35 focus:ring-4 focus:ring-brand-500/20 disabled:translate-y-0 disabled:opacity-60">
+                  <button type="submit" disabled={loading} className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-600/35 focus:ring-4 focus:ring-brand-500/20 disabled:translate-y-0 disabled:opacity-60">
                     <span className="relative flex items-center justify-center gap-2">
                       {loading ? 'Signing in...' : 'Sign in'}
                       {!loading && <svg className="h-4 w-4 transition group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>}

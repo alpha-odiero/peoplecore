@@ -20,13 +20,13 @@ export function DashboardPage() {
   }, [])
 
   const stats = [
-    { label: 'Total Employees', value: String(summary?.totalEmployees ?? '—'), detail: 'Across all departments', tone: 'blue' as const },
+    { label: 'Total Employees', value: String(summary?.totalEmployees ?? '—'), detail: 'Across all departments', tone: 'orange' as const },
     { label: 'Active Employees', value: String(summary?.activeEmployees ?? '—'), detail: 'Currently active', tone: 'green' as const },
-    { label: 'Active Departments', value: String(summary?.activeDepartments ?? '—'), detail: 'Currently operating', tone: 'blue' as const },
+    { label: 'Active Departments', value: String(summary?.activeDepartments ?? '—'), detail: 'Currently operating', tone: 'orange' as const },
     { label: 'Pending Approvals', value: String(summary?.pendingApprovals ?? '—'), detail: 'Awaiting your review', tone: 'amber' as const },
     { label: 'Pending Leave', value: String(summary?.pendingLeaveRequests ?? '—'), detail: 'Awaiting decision', tone: 'amber' as const },
     { label: 'Attendance Today', value: String(summary?.attendanceToday ?? '—'), detail: 'Records today', tone: 'green' as const },
-    { label: 'Open Positions', value: String(summary?.openPositions ?? '—'), detail: 'Active requisitions', tone: 'blue' as const },
+    { label: 'Open Positions', value: String(summary?.openPositions ?? '—'), detail: 'Active requisitions', tone: 'orange' as const },
     { label: 'Audit Events (24h)', value: String(summary?.auditEvents24h ?? '—'), detail: 'Recorded actions', tone: 'slate' as const },
   ]
 

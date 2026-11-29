@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '@/lib/auth'
 import { Logo } from '@/components/ui/Logo'
+import { SeoHead, REGISTER_SEO } from '@/components/seo/SeoHead'
 
 export function RegisterPage() {
   const { isAuthenticated, register } = useAuth()
@@ -15,7 +16,7 @@ export function RegisterPage() {
   const [showPw, setShowPw] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  if (isAuthenticated) return <Navigate to="/" replace />
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -23,7 +24,7 @@ export function RegisterPage() {
     try {
       await register(name, tenantName, email, password)
       toast.success('Workspace created')
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to create account')
     } finally {
@@ -33,6 +34,7 @@ export function RegisterPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
+      <SeoHead {...REGISTER_SEO} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(249,115,22,0.25),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(251,146,60,0.18),_transparent_50%)]" />
       <div className="relative mx-auto flex min-h-screen max-w-7xl flex-col lg:flex-row">
         <div className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-10 lg:px-16">

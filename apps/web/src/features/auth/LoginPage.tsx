@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/lib/auth'
 import { apiClient } from '@/lib/api'
 import { Logo } from '@/components/ui/Logo'
+import { SeoHead, LOGIN_SEO } from '@/components/seo/SeoHead'
 
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth()
@@ -16,7 +17,7 @@ export function LoginPage() {
   const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
 
-  if (isAuthenticated) return <Navigate to="/" replace />
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -24,7 +25,7 @@ export function LoginPage() {
     try {
       await login(email, password)
       toast.success('Welcome back!')
-      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/'
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? '/dashboard'
       navigate(from, { replace: true })
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Unable to sign in')
@@ -48,6 +49,7 @@ export function LoginPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#070b14]">
+      <SeoHead {...LOGIN_SEO} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(249,115,22,0.28),transparent_45%),radial-gradient(ellipse_at_80%_10%,rgba(251,146,60,0.18),transparent_40%),radial-gradient(ellipse_at_80%_80%,rgba(234,88,12,0.16),transparent_45%)]" />
       <div className="absolute inset-0 opacity-[0.15]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
       <div className="absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
@@ -64,9 +66,9 @@ export function LoginPage() {
                 <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span></span>
                 Secure workspace access
               </div>
-              <h1 className="mt-6 text-5xl font-bold leading-[1.1] tracking-tight text-white xl:text-6xl">
+              <h2 className="mt-6 text-5xl font-bold leading-[1.1] tracking-tight text-white xl:text-6xl">
                 The smarter way to <span className="bg-gradient-to-r from-brand-200 via-brand-300 to-brand-400 bg-clip-text text-transparent">manage your team.</span>
-              </h1>
+              </h2>
               <p className="mt-6 max-w-lg text-lg leading-8 text-slate-300/90">
                 Streamline HR operations, track employee lifecycles, and make confident decisions — all from one beautiful workspace.
               </p>
@@ -102,7 +104,7 @@ export function LoginPage() {
 
                 <div className="mb-8">
                   <div className="mb-3 inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">Welcome back</div>
-                  <h2 className="text-3xl font-bold tracking-tight text-slate-900">Sign in to your account</h2>
+                  <h1 className="text-3xl font-bold tracking-tight text-slate-900">Sign in to your account</h1>
                   <p className="mt-2 text-sm leading-6 text-slate-500">Enter your credentials to access your workspace.</p>
                 </div>
 

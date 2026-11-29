@@ -27,40 +27,54 @@ Copy `.env.example` to `.env` to override the API base URL:
 cp .env.example .env
 ```
 
-| Variable              | Default                        | Description                           |
-| --------------------- | ------------------------------ | ------------------------------------- |
-| `VITE_API_BASE_URL`   | `http://localhost:3000/api/v1` | Base URL used by `src/lib/api.ts`     |
-| `VITE_API_TIMEOUT_MS` | `90000`                        | Request timeout used by `apiClient`   |
+| Variable                          | Default                                      | Description                                      |
+| --------------------------------- | -------------------------------------------- | ------------------------------------------------ |
+| `VITE_API_BASE_URL`               | `http://localhost:3000/api/v1`               | Base URL used by `src/lib/api.ts`                |
+| `VITE_API_TIMEOUT_MS`             | `90000`                                      | Request timeout used by `apiClient`              |
+| `VITE_SITE_URL`                   | `https://peoplecore-theta.vercel.app`        | Public URL for canonicals, sitemap, and social cards |
+| `VITE_GOOGLE_SITE_VERIFICATION`   | unset                                        | Optional Google Search Console token             |
+| `VITE_BING_SITE_VERIFICATION`     | unset                                        | Optional Bing Webmaster Tools token              |
 
-Production builds without `VITE_API_BASE_URL` use `https://peoplecore-duam.onrender.com/api/v1`.
+Production builds without `VITE_API_BASE_URL` use `https://peoplecore-duam.onrender.com/api/v1`. Production builds never use localhost for SEO URLs; `VITE_SITE_URL` falls back to the public Vercel domain.
 
 The backend lives at `../../../backend` and must be running for the app to load real data.
 
 ## Scripts
 
-| Command             | Description                               |
-| ------------------- | ----------------------------------------- |
-| `npm run dev`       | Start the development server              |
-| `npm run build`     | Typecheck (`tsc -b`) and build to `dist/` |
-| `npm run typecheck` | Run the TypeScript project check          |
-| `npm run preview`   | Serve the production build                |
+| Command             | Description                                        |
+| ------------------- | -------------------------------------------------- |
+| `npm run dev`       | Start the development server                       |
+| `npm run build`     | Typecheck (`tsc -b`) and build to `dist/`          |
+| `npm run typecheck` | Run the TypeScript project check                   |
+| `npm run preview`   | Serve the production build                         |
+| `npm run seo:check` | Validate generated SEO files and HTML in `dist/`   |
 
-`npm run typecheck` and `npm run build` pass; the build emits only dependency-comment and chunk-size warnings.
+Run `npm run seo:check` after `npm run build`. `npm run typecheck` and `npm run build` pass; the build emits only upstream Zod dependency-comment warnings.
 
 ## Source layout
 
 ```text
 src/
 ├── app/App.tsx               # Route table
-├── assets/                   # Images (PeopleCore.png logo)
+├── assets/                   # Light and dark PeopleCore logo images
 ├── components/
 │   ├── auth/ProtectedRoute.tsx
 │   ├── layout/AppLayout.tsx  # Sidebar, header, command palette, notification bell
-│   └── ui/                   # Reusable Button, Input, Modal, PageHeader, StatCard
-├── features/                 # API-backed feature screens
+│   ├── seo/SeoHead.tsx       # Per-route title, meta, canonical, and JSON-LD
+│   └── ui/                   # Reusable Button, Input, Logo, Modal, PageHeader, StatCard
+├── config/
+│   ├── seo.ts                # Central SEO source of truth
+│   ├── site.ts               # Public site URL compatibility wrapper
+│   ├── public-pages.ts       # Indexable route metadata and feature content
+│   └── structured-data.ts    # Shared JSON-LD builders
+├── features/
+│   ├── auth/                 # Login and register screens
+│   ├── marketing/            # Public homepage, feature, about, FAQ, and legal pages
+│   └── ...                   # API-backed workspace screens
 ├── lib/
 │   ├── api.ts                # Typed API client and domain clients
-│   └── auth.tsx              # API-backed auth context and permission helper
+│   ├── auth.tsx              # API-backed auth context and permission helper
+│   └── seo.ts                # Client-side SEO URL and metadata helpers
 ├── index.css                 # Tailwind theme tokens and global styles
 └── main.tsx                  # Providers (QueryClient, AuthProvider, Router, Toaster)
 ```
@@ -69,15 +83,19 @@ The `@` alias points to `src/` (see `vite.config.ts` and `tsconfig.app.json`).
 
 ## Routes
 
-Public: `/login`, `/register`. Everything else requires authentication and renders inside `AppLayout`.
+Public and indexable: `/`, `/features`, `/features/:slug`, `/about`, `/faq`, `/privacy-policy`, `/terms-of-service`.
 
-- Overview: `/`, `/activity`, `/reports`
+Public but `noindex`: `/login`, `/register`.
+
+Everything below requires authentication and renders inside `AppLayout` with `noindex`:
+
+- Overview: `/dashboard`, `/activity`, `/reports`
 - Core HR: `/employees`, `/employees/:id`, `/org/departments`, `/org/chart`
 - Workflows: `/approvals`, `/tasks`, `/calendar`, `/leave`, `/attendance`, `/payroll`
 - Talent: `/recruiting`, `/onboarding`, `/performance`
 - Administration: `/admin/users-roles`, `/admin/audit`, `/admin/import-export`, `/settings`
 
-Unknown routes redirect to `/`.
+Unknown routes render a branded 404 page and are `noindex`. Existing private URLs other than the dashboard remain unchanged; the workspace home is now `/dashboard`.
 
 ## Auth and data
 
@@ -95,6 +113,30 @@ Known gaps: the org chart uses department data until a hierarchy API exists, and
 - Light/dark theme is persisted under `ems_theme`.
 - Ctrl/Cmd + K opens the page search palette.
 - Header notification bell reads from the notifications API.
+
+## SEO
+
+The app remains a client-rendered SPA, so SEO is handled in two layers:
+
+- `vite.config.ts` emits static HTML shells for all 14 public routes plus `private/index.html`, `404.html`, `robots.txt`, and `sitemap.xml`. Public shells contain unique titles, descriptions, canonicals, Open Graph, Twitter, verification tokens, and JSON-LD.
+- `src/components/seo/SeoHead.tsx` updates the same tags per route after navigation and marks auth/workspace routes as `noindex, nofollow`.
+
+All canonical and social URLs come from `VITE_SITE_URL`. Set that variable in Vercel to the exact production domain before deploying. Verification tokens are optional and are only added when configured.
+
+After deployment, verify:
+
+```text
+https://peoplecore-theta.vercel.app/robots.txt
+https://peoplecore-theta.vercel.app/sitemap.xml
+https://peoplecore-theta.vercel.app/og-image.png
+```
+
+Run `npm run seo:check` after every production build to validate the generated SEO output. Submit the sitemap in Google Search Console and Bing Webmaster Tools. Documentation:
+
+- `docs/seo/SEO_AUDIT_AND_IMPLEMENTATION.md`
+- `docs/seo/KEYWORD_MAPPING.md`
+- `docs/seo/SEARCH_CONSOLE_SETUP.md`
+- `docs/seo/SEO_FINAL_REPORT.md`
 
 ## Troubleshooting
 

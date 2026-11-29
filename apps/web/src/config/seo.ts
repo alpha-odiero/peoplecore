@@ -10,6 +10,7 @@ export const SUPPORTED_LOCALES = ['en']
 
 export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 export const NO_INDEX_ROBOTS = 'noindex, nofollow'
+export const DEFAULT_GOOGLE_SITE_VERIFICATION = 'Qb5fvAevj_gqHvjdykTMA47MyFueviCSqU1SmmBWbGM'
 
 export const LOGO = {
   urlPath: '/peoplecore-logo.png',

@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { INDEXABLE_PAGES, findPublicPage, type PublicPageMeta } from './src/config/public-pages'
 import {
+  DEFAULT_GOOGLE_SITE_VERIFICATION,
   DEFAULT_ROBOTS,
   DEFAULT_SITE_URL,
   LOGO,
@@ -66,6 +67,13 @@ function setMetaContent(html: string, attribute: 'name' | 'property', key: strin
   const value = escapeHtml(content)
   if (pattern.test(html)) return html.replace(pattern, `$1${value}$2`)
   return html.replace('</head>', `    <meta ${attribute}="${key}" content="${value}">\n  </head>`)
+}
+
+function setVerificationMeta(html: string, verification: { google?: string; bing?: string }) {
+  let result = html
+  if (verification.google) result = setMetaContent(result, 'name', 'google-site-verification', verification.google)
+  if (verification.bing) result = setMetaContent(result, 'name', 'msvalidate.01', verification.bing)
+  return result
 }
 
 function setCanonical(html: string, url: string) {
@@ -142,7 +150,7 @@ function buildHeadTags(page: PublicPageMeta, siteUrl: string, verification: { go
   ]
 }
 
-function renderPageHtml(template: string, page: PublicPageMeta, siteUrl: string) {
+function renderPageHtml(template: string, page: PublicPageMeta, siteUrl: string, verification: { google?: string; bing?: string }) {
   const canonical = absoluteUrl(siteUrl, page.path)
   const title = pageTitle(page.title)
   const ogImageUrl = absoluteUrl(siteUrl, SOCIAL_IMAGE.urlPath)
@@ -166,10 +174,11 @@ function renderPageHtml(template: string, page: PublicPageMeta, siteUrl: string)
   html = setMetaContent(html, 'name', 'twitter:image', ogImageUrl)
   html = setCanonical(html, canonical)
   html = setJsonLd(html, JSON.stringify(pageJsonLd(page, siteUrl)))
+  html = setVerificationMeta(html, verification)
   return html
 }
 
-function renderNoIndexHtml(template: string, siteUrl: string, title: string, description: string) {
+function renderNoIndexHtml(template: string, siteUrl: string, title: string, description: string, verification: { google?: string; bing?: string }) {
   const ogImageUrl = absoluteUrl(siteUrl, SOCIAL_IMAGE.urlPath)
   let html = replaceTitle(template, pageTitle(title))
   html = setMetaContent(html, 'name', 'description', description)
@@ -188,6 +197,7 @@ function renderNoIndexHtml(template: string, siteUrl: string, title: string, des
   html = setMetaContent(html, 'name', 'twitter:image', ogImageUrl)
   html = removeCanonical(html)
   html = setJsonLd(html, JSON.stringify({ '@context': 'https://schema.org', '@graph': baseStructuredData({ siteUrl }) }))
+  html = setVerificationMeta(html, verification)
   return html
 }
 
@@ -210,20 +220,20 @@ function seoPlugin(siteUrl: string, verification: { google?: string; bing?: stri
     if (!existsSync(indexPath)) return
     const template = readFileSync(indexPath, 'utf8')
     const home = findPublicPage('/')!
-    writeFileSync(indexPath, renderPageHtml(template, home, siteUrl), 'utf8')
+    writeFileSync(indexPath, renderPageHtml(template, home, siteUrl, verification), 'utf8')
 
     for (const page of INDEXABLE_PAGES) {
       if (page.path === '/') continue
       const folder = resolve(dist, page.path.replace(/^\//, '').replace(/\/+$/, ''))
       mkdirSync(folder, { recursive: true })
-      writeFileSync(resolve(folder, 'index.html'), renderPageHtml(template, page, siteUrl), 'utf8')
+      writeFileSync(resolve(folder, 'index.html'), renderPageHtml(template, page, siteUrl, verification), 'utf8')
     }
 
     const privateFolder = resolve(dist, 'private')
     mkdirSync(privateFolder, { recursive: true })
-    writeFileSync(resolve(privateFolder, 'index.html'), renderNoIndexHtml(template, siteUrl, 'Private workspace', 'Private PeopleCore workspace area.'), 'utf8')
+    writeFileSync(resolve(privateFolder, 'index.html'), renderNoIndexHtml(template, siteUrl, 'Private workspace', 'Private PeopleCore workspace area.', verification), 'utf8')
 
-    const notFoundHtml = renderNoIndexHtml(template, siteUrl, 'Page Not Found', 'The requested PeopleCore page could not be found.')
+    const notFoundHtml = renderNoIndexHtml(template, siteUrl, 'Page Not Found', 'The requested PeopleCore page could not be found.', verification)
     const notFoundFolder = resolve(dist, '404')
     mkdirSync(notFoundFolder, { recursive: true })
     writeFileSync(resolve(notFoundFolder, 'index.html'), notFoundHtml, 'utf8')
@@ -259,13 +269,13 @@ function seoPlugin(siteUrl: string, verification: { google?: string; bing?: stri
         const template = await server.transformIndexHtml(pathname, readFileSync(resolve(root, 'index.html'), 'utf8'))
         if (isPrivatePath(pathname)) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
-          res.end(renderNoIndexHtml(template, siteUrl, 'Private workspace', 'Private PeopleCore workspace area.'))
+          res.end(renderNoIndexHtml(template, siteUrl, 'Private workspace', 'Private PeopleCore workspace area.', verification))
           return
         }
         const page = findPublicPage(pathname)
         if (page) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
-          res.end(renderPageHtml(template, page, siteUrl))
+          res.end(renderPageHtml(template, page, siteUrl, verification))
           return
         }
         next()
@@ -314,7 +324,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       seoPlugin(siteUrl, {
-        google: env.VITE_GOOGLE_SITE_VERIFICATION,
+        google: env.VITE_GOOGLE_SITE_VERIFICATION || DEFAULT_GOOGLE_SITE_VERIFICATION,
         bing: env.VITE_BING_SITE_VERIFICATION,
       }),
     ],

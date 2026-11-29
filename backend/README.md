@@ -57,7 +57,7 @@ Copy both database strings from **Supabase Dashboard → Project Settings → Da
 | `DATABASE_URL` | Prisma Client runtime connection                  |
 | `DIRECT_URL`   | Prisma CLI connection for `prisma migrate deploy` |
 
-Both should be the same Session pooler string, copied verbatim (including any query parameters). The Docker entrypoint falls back to `DATABASE_URL` when `DIRECT_URL` is omitted. Set JWT/CSRF secrets and CORS settings in Render as well; do not copy the localhost cookie values. For the deployed Vercel web app and Render API, leave `PC_COOKIE_DOMAIN` empty and set `PC_COOKIE_SECURE=true`, `PC_COOKIE_SAME_SITE=none`. In production, local `.env` files are ignored so Render's values always win.
+Both should be the same Session pooler string, copied verbatim (including any query parameters). The Docker entrypoint falls back to `DATABASE_URL` when `DIRECT_URL` is omitted. Set JWT/CSRF secrets and CORS settings in Render as well; do not copy the localhost cookie values. Set `PC_PUBLIC_URL` to the Render API HTTPS origin (`https://peoplecore-duam.onrender.com`) so presigned storage URLs are reachable from the browser. For the deployed Vercel web app and Render API, leave `PC_COOKIE_DOMAIN` empty and set `PC_COOKIE_SECURE=true`, `PC_COOKIE_SAME_SITE=none`. In production, local `.env` files are ignored so Render's values always win.
 
 - **Build command:** `npm ci && npm run build`
 - **Start command:** `npm run start:prod`

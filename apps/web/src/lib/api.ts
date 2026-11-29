@@ -82,6 +82,21 @@ export function getSavedTenantSlug(): string {
   return localStorage.getItem(TENANT_KEY) ?? ''
 }
 
+export function resolveApiAssetUrl(url: string): string {
+  try {
+    const apiUrl = new URL(API_BASE_URL)
+    const parsed = /^https?:\/\//i.test(url) ? new URL(url) : new URL(url, apiUrl)
+    const localHost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1'
+    if (localHost && parsed.pathname.startsWith('/api/v1/storage')) {
+      parsed.protocol = apiUrl.protocol
+      parsed.host = apiUrl.host
+    }
+    return parsed.toString()
+  } catch {
+    return url
+  }
+}
+
 export function storeAuthResult(result: AuthResult): void {
   const displayName = result.user.name ?? [result.user.firstName, result.user.lastName].filter(Boolean).join(' ')
   const session: StoredSession = {

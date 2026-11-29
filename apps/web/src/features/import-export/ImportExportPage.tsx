@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/lib/auth'
-import { importsApi, type ImportJobRecord } from '@/lib/api'
+import { importsApi, resolveApiAssetUrl, type ImportJobRecord } from '@/lib/api'
 
 export function ImportExportPage() {
   const { hasPermission } = useAuth()
@@ -30,12 +30,12 @@ export function ImportExportPage() {
         mode,
         fileName: file.name,
       })
-      const response = await fetch(presigned.uploadUrl, {
+      const response = await fetch(resolveApiAssetUrl(presigned.uploadUrl), {
         method: 'PUT',
         headers: { 'Content-Type': 'text/csv' },
         body: file,
       })
-      if (!response.ok) throw new Error('CSV upload failed')
+      if (!response.ok) throw new Error(`CSV upload failed (${response.status})`)
       const job = await importsApi.start(presigned.jobId)
       toast.success(`Import ${job.status}: ${job.successRows} rows succeeded`)
       await load()

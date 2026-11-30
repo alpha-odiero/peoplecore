@@ -93,7 +93,7 @@ export function HomePage() {
             </span>
             <h1 className="mt-7 text-[2.65rem] font-bold leading-[1.05] tracking-tight text-slate-950 sm:text-5xl lg:text-[64px]">
               <span className="block">Manage Your Team.</span>
-              <span className="block text-brand-600">Build a Better Workplace.</span>
+              <span className="block text-[0.85em] italic text-black">Build a Better Workplace.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">PeopleCore helps organizations manage employees, streamline HR operations, track attendance, manage leave, and keep their workforce organized in one secure platform.</p>
             <div className="mt-9 flex flex-wrap items-center gap-3">

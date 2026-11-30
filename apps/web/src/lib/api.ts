@@ -30,7 +30,7 @@ type StoredSession = AuthResult & { expiresAt: number }
 type RequestOptions = Omit<RequestInit, 'headers'> & {
   auth?: boolean
   retry?: boolean
-  headers?: Record<string, string>
+  headers?: Record<string, string | undefined>
 }
 
 export class ApiError extends Error {
@@ -127,12 +127,15 @@ function getCsrfToken(): string | null {
   return match ? decodeURIComponent(match[1] ?? '') : null
 }
 
-function baseHeaders(headers?: Record<string, string>): Record<string, string> {
-  return {
+function baseHeaders(headers?: Record<string, string | undefined>): Record<string, string> {
+  const merged: Record<string, string | undefined> = {
     'Content-Type': 'application/json',
     'X-Tenant-Slug': getTenantSlug(),
     ...(headers ?? {}),
   }
+  return Object.fromEntries(
+    Object.entries(merged).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  )
 }
 
 async function parseResponse(response: Response): Promise<unknown> {
@@ -290,7 +293,7 @@ export const authApi = {
     apiClient.post<AuthResult>(
       '/auth/login',
       { email, password, tenantSlug: tenantSlug || undefined },
-      tenantSlug ? { headers: { 'X-Tenant-Slug': tenantSlug } } : undefined,
+      { headers: { 'X-Tenant-Slug': tenantSlug || undefined } },
     ),
   register: (name: string, tenantName: string, email: string, password: string) =>
     apiClient.post<AuthResult>('/auth/register', { name, tenantName, email, password }),

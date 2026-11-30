@@ -256,6 +256,11 @@ async function main(): Promise<void> {
       permissionVersion: 1,
     },
   });
+  await prisma.loginDirectory.upsert({
+    where: { email_tenantRef: { email: adminEmail, tenantRef: tenant.id } },
+    update: { userId: admin.id },
+    create: { email: adminEmail, tenantRef: tenant.id, userId: admin.id },
+  });
 
   const adminRoleId = roles.get('tenant_admin');
   if (!adminRoleId) throw new Error('Admin role missing');

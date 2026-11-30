@@ -117,14 +117,14 @@ export function LoginPage() {
 
                 <form className="space-y-5" onSubmit={onSubmit}>
                   <label className="block">
-                    <span className="mb-2 block text-sm font-medium text-slate-700">Workspace slug</span>
+                    <span className="mb-2 block text-sm font-medium text-slate-700">Workspace slug <span className="font-normal text-slate-400">(optional)</span></span>
                     <div className="group relative">
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>
                       </div>
-                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} pattern="[A-Za-z0-9-]+" required />
+                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} />
                     </div>
-                    <span className="mt-1.5 block text-xs text-slate-500">Use the slug from your invite or registration details.</span>
+                    <span className="mt-1.5 block text-xs text-slate-500">Leave blank to sign in with a unique email, or use the slug from your invite or registration details.</span>
                   </label>
 
                   <label className="block">

@@ -62,37 +62,116 @@ export class AuthService {
   ) {}
 
   async login(dto: LoginDto, request: Request): Promise<IssuedSession> {
-    const tenantId = getRequestContext().tenantId;
-    if (!tenantId) throw new AppError(400, 'TENANT_REQUIRED', 'A tenant slug is required');
+    const email = dto.email.trim().toLowerCase();
+    const requestId = getRequestContext().requestId;
+    const log = (stage: string, fields: Record<string, unknown> = {}) =>
+      this.logger.structured(
+        'info',
+        {
+          event: 'auth.login',
+          requestId,
+          stage,
+          emailIdentifier: email ? createHash('sha256').update(email).digest('hex').slice(0, 16) : undefined,
+          ...fields,
+        },
+        'auth login attempt',
+      );
 
-    const tenant = await this.prisma.tenant.findUnique({ where: { id: tenantId } });
-    if (!tenant || tenant.status !== 'active') {
-      throw new AppError(404, 'TENANT_NOT_FOUND', 'Tenant was not found');
-    }
+    log('tenant_resolution_started', { explicitTenantProvided: Boolean(dto.tenantSlug || request.header('x-tenant-slug')) });
+    const tenant = await this.resolveLoginTenant(email, dto.tenantSlug, request);
+    const tenantId = tenant.id;
+    log('tenant_resolved', { tenantId });
 
-    const user = await this.prisma.user.findFirst({
-      where: { tenantId, email: dto.email },
-    });
+    const user = await this.prisma.withTenant(tenantId, (tx) =>
+      tx.user.findFirst({ where: { tenantId, email } }),
+    );
     if (!user || user.status !== 'active') {
       await verify(await dummyPasswordHash(), dto.password).catch(() => false);
+      log('user_lookup_failed', { userFound: Boolean(user), accountActive: Boolean(user && user.status === 'active'), failureCode: 'USER_NOT_FOUND_OR_INACTIVE' });
       throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
     }
+    log('user_lookup_succeeded', { userId: user.id, accountStatus: user.status, passwordHashFieldExists: Boolean(user.passwordHash) });
+
     if (user.lockedUntil && user.lockedUntil > new Date()) {
+      log('account_locked', { userId: user.id, failureCode: 'ACCOUNT_LOCKED' });
       throw new AppError(423, 'ACCOUNT_LOCKED', 'Account is temporarily locked');
     }
 
-    const validPassword = await verify(user.passwordHash, dto.password);
+    let validPassword = false;
+    try {
+      validPassword = await verify(user.passwordHash, dto.password);
+    } catch {
+      validPassword = false;
+    }
     if (!validPassword) {
-      await this.registerFailedLogin(tenantId, user.id, dto.email, request);
+      await this.registerFailedLogin(tenantId, user.id, email, request);
+      log('password_verification_failed', { userId: user.id, failureCode: 'PASSWORD_MISMATCH' });
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+    }
+    log('password_verification_succeeded', { userId: user.id });
+
+    await this.cache.del(`login-fail:${tenantId}:${email}`);
+    await this.prisma.withTenant(tenantId, (tx) =>
+      tx.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null },
+      }),
+    );
+    try {
+      const issued = await this.createSession(user, tenant.slug, request);
+      log('session_created', { userId: user.id });
+      return issued;
+    } catch (error) {
+      log('session_creation_failed', { userId: user.id, failureCode: 'SESSION_CREATION_FAILED' });
+      throw error;
+    }
+  }
+
+  private async resolveLoginTenant(
+    email: string,
+    explicitSlug: string | undefined,
+    request: Request,
+  ): Promise<{ id: string; slug: string }> {
+    const slug = (explicitSlug ?? request.header('x-tenant-slug'))?.trim().toLowerCase();
+    if (slug) {
+      const tenant = await this.prisma.tenant.findUnique({
+        where: { slug },
+        select: { id: true, slug: true, status: true },
+      });
+      if (!tenant || tenant.status !== 'active') {
+        throw new AppError(400, 'TENANT_REQUIRED', 'A tenant slug is required');
+      }
+      return { id: tenant.id, slug: tenant.slug };
+    }
+
+    const entries = await this.prisma.loginDirectory.findMany({
+      where: { email },
+      select: { tenantRef: true },
+      take: 2,
+    });
+    if (entries.length !== 1) {
+      this.logger.structured(
+        'info',
+        {
+          event: 'auth.login',
+          stage: 'directory_lookup',
+          requestId: getRequestContext().requestId,
+          matchCount: entries.length,
+          failureCode: entries.length === 0 ? 'USER_NOT_FOUND_OR_INACTIVE' : 'AMBIGUOUS_TENANT',
+        },
+        'auth login tenant resolution failed',
+      );
       throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
     }
 
-    await this.cache.del(`login-fail:${tenantId}:${dto.email}`);
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null },
+    const tenant = await this.prisma.tenant.findUnique({
+      where: { id: entries[0]!.tenantRef },
+      select: { id: true, slug: true, status: true },
     });
-    return this.createSession(user, tenant.slug, request);
+    if (!tenant || tenant.status !== 'active') {
+      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+    }
+    return { id: tenant.id, slug: tenant.slug };
   }
 
   async register(dto: RegisterDto, request: Request): Promise<IssuedSession> {
@@ -162,6 +241,11 @@ export class AuthService {
             status: 'active',
             permissionVersion: 1,
           },
+        });
+        await tx.loginDirectory.upsert({
+          where: { email_tenantRef: { email: dto.email, tenantRef: tenant.id } },
+          update: { userId: user.id },
+          create: { email: dto.email, tenantRef: tenant.id, userId: user.id },
         });
 
         const adminRoleId = roles.get('tenant_admin');

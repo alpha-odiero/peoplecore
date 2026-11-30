@@ -58,6 +58,20 @@ export class PinoLogger implements LoggerService {
     this.withContext().warn({ context }, stringifyMessage(message));
   }
 
+  structured(
+    level: 'info' | 'warn' | 'error',
+    fields: Record<string, unknown>,
+    message: string,
+  ): void {
+    const logger = this.withContext();
+    const payload = Object.fromEntries(
+      Object.entries(fields).filter(([, value]) => value !== undefined),
+    );
+    if (level === 'error') logger.error(payload, message);
+    else if (level === 'warn') logger.warn(payload, message);
+    else logger.info(payload, message);
+  }
+
   debug(message: unknown, context?: string): void {
     this.withContext().debug({ context }, stringifyMessage(message));
   }

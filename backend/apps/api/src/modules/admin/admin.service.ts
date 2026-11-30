@@ -201,6 +201,11 @@ export class AdminService {
       await tx.userRole.create({
         data: { tenantId, userId: created.id, roleId: role.id, scopeType: 'tenant' },
       });
+      await tx.loginDirectory.upsert({
+        where: { email_tenantRef: { email: created.email, tenantRef: tenantId } },
+        update: { userId: created.id },
+        create: { email: created.email, tenantRef: tenantId, userId: created.id },
+      });
       await tx.auditEvent.create({
         data: {
           tenantId,

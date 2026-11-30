@@ -24,6 +24,9 @@ export class JwtAuthGuard implements CanActivate {
     if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest<Request>();
+    const path = request.originalUrl.split('?')[0];
+    if (request.method === 'POST' && path === '/api/v1/auth/logout') return true;
+
     const header = request.header('authorization');
     if (!header?.startsWith('Bearer ')) {
       throw new AppError(401, 'UNAUTHENTICATED', 'A bearer access token is required');

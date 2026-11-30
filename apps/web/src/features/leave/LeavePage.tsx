@@ -34,11 +34,15 @@ function NewLeaveRequestModal({
   onSubmit,
 }: NewLeaveRequestModalProps) {
   const [employeeId, setEmployeeId] = useState('')
-  const [leaveTypeId, setLeaveTypeId] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [reason, setReason] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  const leaveType = useMemo(
+    () => types.find((type) => type.code === 'ANNUAL') ?? types.find((type) => type.isActive) ?? types[0],
+    [types],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -47,26 +51,21 @@ function NewLeaveRequestModal({
       if (preferredEmployeeId && employees.some((employee) => employee.id === preferredEmployeeId)) return preferredEmployeeId
       return employees[0]?.id || ''
     })
-    setLeaveTypeId((current) => {
-      if (current && types.some((type) => type.id === current)) return current
-      return types[0]?.id || ''
-    })
-  }, [open, employees, types, preferredEmployeeId])
+  }, [open, employees, preferredEmployeeId])
 
   const blockedReason =
     !employees.length ? 'Create an employee before submitting a leave request.'
       : !types.length ? 'No leave types are configured for this workspace.'
         : !employeeId ? 'Select an employee.'
-          : !leaveTypeId ? 'Select a leave type.'
-            : !startDate || !endDate ? 'Choose a start and end date.'
-              : endDate < startDate ? 'End date must be on or after start date.'
-                : ''
+          : !startDate || !endDate ? 'Choose a start and end date.'
+            : endDate < startDate ? 'End date must be on or after start date.'
+              : ''
 
   async function handleSubmit() {
     if (submitting || blockedReason) return
     setSubmitting(true)
     try {
-      const submitted = await onSubmit({ employeeId, leaveTypeId, startDate, endDate, reason: reason || undefined })
+      const submitted = await onSubmit({ employeeId, leaveTypeId: leaveType?.id ?? '', startDate, endDate, reason: reason || undefined })
       if (submitted) {
         setStartDate('')
         setEndDate('')
@@ -91,10 +90,12 @@ function NewLeaveRequestModal({
           <option value="">Select employee</option>
           {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.firstName} {employee.lastName}</option>)}
         </select>
-        <select value={leaveTypeId} onChange={(event) => setLeaveTypeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
-          <option value="">Select leave type</option>
-          {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
-        </select>
+        {leaveType && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5">
+            <div className="text-xs text-slate-500">Leave type</div>
+            <div className="mt-0.5 text-sm font-medium text-slate-900">{leaveType.name}</div>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
           <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import {
   EMPLOYEE_STATUSES,
   type AuthenticatedUser,
@@ -20,6 +21,28 @@ import {
 
 type ImportJobRecord = Prisma.ImportJobGetPayload<object>;
 type ImportError = { row: number; field: string; message: string };
+type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
+
+type ParsedEmployeeRow = {
+  row: number;
+  employeeNumber: string;
+  firstName: string;
+  lastName: string;
+  workEmail: string | null;
+  departmentName: string | null;
+  status: EmployeeStatus;
+  invalid: boolean;
+  departmentIdReady?: string | null;
+};
+
+type PreparedEmployeeRow = ParsedEmployeeRow & {
+  departmentId: string | null;
+  employeeId: string;
+  isUpdate: boolean;
+};
+
+const IMPORT_WRITE_CHUNK_SIZE = 25;
+const IMPORT_TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;
 
 export interface ImportPresignResponse {
   jobId: string;
@@ -110,32 +133,66 @@ export class ImportsService {
     if (errors.length > 0) return this.failJob(job, principal, errors);
 
     const parsed = dataRows.map((cells, index) => this.parseRow(header, cells, index + 2, errors));
-    const seen = new Set<string>();
+    const seenNumbers = new Set<string>();
     for (const row of parsed) {
-      if (seen.has(row.employeeNumber)) {
+      if (seenNumbers.has(row.employeeNumber)) {
         errors.push({
           row: row.row,
           field: 'employeeNumber',
           message: 'Duplicate employee number in file',
         });
+        row.invalid = true;
+        continue;
       }
-      seen.add(row.employeeNumber);
+      seenNumbers.add(row.employeeNumber);
     }
-    if (errors.length > 0) return this.failJob(job, principal, errors);
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      let successRows = 0;
-      for (const row of parsed) {
-        const department = row.departmentName
-          ? await tx.department.findFirst({
-              where: {
-                tenantId: principal.tenantId,
-                name: { equals: row.departmentName, mode: 'insensitive' },
-              },
-              select: { id: true },
-            })
-          : null;
-        if (row.departmentName && !department) {
+    const departmentNames = [
+      ...new Set(
+        parsed
+          .filter((row) => !row.invalid && row.departmentName)
+          .map((row) => normalizeName(row.departmentName!)),
+      ),
+    ];
+    const departments = departmentNames.length
+      ? await this.prisma.department.findMany({
+          where: {
+            tenantId: principal.tenantId,
+            OR: departmentNames.map((name) => ({ name: { equals: name, mode: 'insensitive' } })),
+          },
+          select: { id: true, name: true },
+        })
+      : [];
+    const departmentByIdName = new Map(
+      departments.map((department) => [normalizeName(department.name), department.id]),
+    );
+
+    const employeeNumbers = [...seenNumbers];
+    const existingEmployees = employeeNumbers.length
+      ? await this.prisma.employee.findMany({
+          where: { tenantId: principal.tenantId, employeeNumber: { in: employeeNumbers } },
+          select: {
+            id: true,
+            tenantId: true,
+            employeeNumber: true,
+            workEmail: true,
+            departmentId: true,
+            status: true,
+            version: true,
+          },
+        })
+      : [];
+    const existingByNumber = new Map(
+      existingEmployees.map((employee) => [employee.employeeNumber, employee]),
+    );
+
+    const prepared: PreparedEmployeeRow[] = [];
+    for (const row of parsed) {
+      if (row.invalid) continue;
+
+      if (row.departmentName) {
+        const departmentId = departmentByIdName.get(normalizeName(row.departmentName));
+        if (!departmentId) {
           errors.push({
             row: row.row,
             field: 'departmentName',
@@ -143,125 +200,141 @@ export class ImportsService {
           });
           continue;
         }
-        const existingEmployee = await tx.employee.findFirst({
-          where: { tenantId: principal.tenantId, employeeNumber: row.employeeNumber },
-          select: { id: true },
-        });
-        if (existingEmployee && job.mode === 'create_only') {
-          errors.push({
-            row: row.row,
-            field: 'employeeNumber',
-            message: 'Employee number already exists',
-          });
-          continue;
-        }
+        row.departmentIdReady = departmentId;
+      }
 
-        const employee = existingEmployee
-          ? await tx.employee.update({
-              where: { id: existingEmployee.id },
-              data: {
-                firstName: row.firstName,
-                lastName: row.lastName,
-                workEmail: row.workEmail,
-                status: row.status,
-                departmentId: department?.id ?? null,
-                updatedById: principal.id,
-                version: { increment: 1 },
-              },
-            })
-          : await tx.employee.create({
-              data: {
+      const existingByNumberRow = existingByNumber.get(row.employeeNumber);
+      if (existingByNumberRow && job.mode === 'create_only') {
+        errors.push({
+          row: row.row,
+          field: 'employeeNumber',
+          message: 'Employee number already exists',
+        });
+        continue;
+      }
+      prepared.push({
+        ...row,
+        departmentId: row.departmentIdReady ?? null,
+        employeeId: existingByNumberRow?.id ?? randomUUID(),
+        isUpdate: Boolean(existingByNumberRow),
+      });
+    }
+
+    if (errors.length > 0) return this.failJob(job, principal, errors);
+
+    let successRows = 0;
+    for (const chunk of chunkRows(prepared, IMPORT_WRITE_CHUNK_SIZE)) {
+      try {
+        const committed = await this.prisma.$transaction(async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.tenant_id', ${principal.tenantId}, true)`;
+
+          const creates = chunk.filter((row) => !row.isUpdate);
+          if (creates.length > 0) {
+            await tx.employee.createMany({
+              data: creates.map((row) => ({
+                id: row.employeeId,
                 tenantId: principal.tenantId,
                 employeeNumber: row.employeeNumber,
                 firstName: row.firstName,
                 lastName: row.lastName,
                 workEmail: row.workEmail,
                 status: row.status,
-                departmentId: department?.id ?? null,
+                departmentId: row.departmentId,
                 createdById: principal.id,
                 updatedById: principal.id,
+              })),
+            });
+          }
+
+          for (const row of chunk.filter((item) => item.isUpdate)) {
+            await tx.employee.update({
+              where: { id: row.employeeId },
+              data: {
+                firstName: row.firstName,
+                lastName: row.lastName,
+                workEmail: row.workEmail,
+                status: row.status,
+                departmentId: row.departmentId,
+                updatedById: principal.id,
+                version: { increment: 1 },
               },
             });
-        await tx.auditEvent.create({
-          data: {
-            tenantId: principal.tenantId,
-            actorUserId: principal.id,
-            actorType: 'user',
-            action: existingEmployee ? 'employee.import_updated' : 'employee.imported',
-            resourceType: 'employee',
-            resourceId: employee.id,
-            after: toJson({
-              employeeNumber: row.employeeNumber,
-              source: 'csv_import',
-              jobId: job.id,
-              row: row.row,
-            }),
-            metadata: {} as Prisma.InputJsonValue,
-            correlationId: getRequestContext().correlationId || undefined,
-            requestId: getRequestContext().requestId || undefined,
-          },
-        });
-        await this.outbox.publish(
-          {
-            tenantId: principal.tenantId,
-            eventType: existingEmployee ? 'employee.updated' : 'employee.created',
-            aggregateType: 'employee',
-            aggregateId: employee.id,
-            payload: { source: 'csv_import', jobId: job.id, row: row.row },
-          },
-          tx,
-        );
-        successRows += 1;
-      }
+          }
 
-      if (errors.length > 0) {
-        const failed = await tx.importJob.update({
-          where: { id },
-          data: {
-            status: 'failed',
-            totalRows: dataRows.length,
-            successRows,
-            errorRows: errors.length,
-            errors: toJsonArray(errors),
-            completedAt: new Date(),
-          },
-        });
-        await this.outbox.publish(
-          {
-            tenantId: principal.tenantId,
-            eventType: 'import.failed',
-            aggregateType: 'import_job',
-            aggregateId: job.id,
-            payload: { errorRows: errors.length },
-          },
-          tx,
-        );
-        return failed;
-      }
+          await tx.auditEvent.createMany({
+            data: chunk.map((row) => ({
+              tenantId: principal.tenantId,
+              actorUserId: principal.id,
+              actorType: 'user' as const,
+              action: row.isUpdate ? 'employee.import_updated' : 'employee.imported',
+              resourceType: 'employee',
+              resourceId: row.employeeId,
+              after: toJson({
+                employeeNumber: row.employeeNumber,
+                source: 'csv_import',
+                jobId: job.id,
+                row: row.row,
+              }),
+              metadata: {} as Prisma.InputJsonValue,
+              correlationId: getRequestContext().correlationId || undefined,
+              requestId: getRequestContext().requestId || undefined,
+            })),
+          });
 
-      const completed = await tx.importJob.update({
+          await this.outbox.publishMany(
+            chunk.map((row) => ({
+              tenantId: principal.tenantId,
+              eventType: row.isUpdate ? 'employee.updated' : 'employee.created',
+              aggregateType: 'employee',
+              aggregateId: row.employeeId,
+              payload: { source: 'csv_import', jobId: job.id, row: row.row },
+            })),
+            tx,
+          );
+
+          return chunk.length;
+        }, IMPORT_TRANSACTION_OPTIONS);
+        successRows += committed;
+      } catch (error) {
+        errors.push({
+          row: chunk[0]?.row ?? 0,
+          field: 'file',
+          message: 'Database write failed; import was not completed',
+        });
+        await this.failJob(
+          job,
+          principal,
+          errors,
+        ).catch(() => undefined);
+        throw error;
+      }
+    }
+
+    const finalStatus = errors.length > 0 ? 'failed' : 'completed';
+    const result = await this.prisma.$transaction(async (tx) => {
+      const record = await tx.importJob.update({
         where: { id },
         data: {
-          status: 'completed',
+          status: finalStatus,
           totalRows: dataRows.length,
           successRows,
-          errorRows: 0,
-          errors: [],
+          errorRows: errors.length,
+          errors: toJsonArray(errors),
           completedAt: new Date(),
         },
       });
       await this.outbox.publish(
         {
           tenantId: principal.tenantId,
-          eventType: 'import.completed',
+          eventType: finalStatus === 'failed' ? 'import.failed' : 'import.completed',
           aggregateType: 'import_job',
           aggregateId: job.id,
-          payload: { totalRows: dataRows.length, successRows },
+          payload: { totalRows: dataRows.length, successRows, errorRows: errors.length },
         },
         tx,
       );
-      return completed;
-    });
+      return record;
+    }, IMPORT_TRANSACTION_OPTIONS);
 
     return this.toListItem(result);
   }
@@ -296,15 +369,8 @@ export class ImportsService {
     cells: string[],
     rowNumber: number,
     errors: ImportError[],
-  ): {
-    row: number;
-    employeeNumber: string;
-    firstName: string;
-    lastName: string;
-    workEmail: string | null;
-    departmentName: string | null;
-    status: (typeof EMPLOYEE_STATUSES)[number];
-  } {
+  ): ParsedEmployeeRow {
+    const errorCountBefore = errors.length;
     const value = (column: string): string => {
       const index = header.indexOf(column);
       return index < 0 ? '' : (cells[index] ?? '').trim();
@@ -336,8 +402,8 @@ export class ImportsService {
     if (workEmail && !/^\S+@\S+\.\S+$/.test(workEmail)) {
       errors.push({ row: rowNumber, field: 'workEmail', message: 'Invalid email' });
     }
-    const status = EMPLOYEE_STATUSES.includes(statusValue as (typeof EMPLOYEE_STATUSES)[number])
-      ? (statusValue as (typeof EMPLOYEE_STATUSES)[number])
+    const status = EMPLOYEE_STATUSES.includes(statusValue as EmployeeStatus)
+      ? (statusValue as EmployeeStatus)
       : 'draft';
     if (status !== statusValue) {
       errors.push({ row: rowNumber, field: 'status', message: 'Invalid employee status' });
@@ -350,6 +416,8 @@ export class ImportsService {
       workEmail,
       departmentName,
       status,
+      invalid: errors.length > errorCountBefore,
+      departmentIdReady: null,
     };
   }
 
@@ -379,7 +447,7 @@ export class ImportsService {
         tx,
       );
       return record;
-    });
+    }, IMPORT_TRANSACTION_OPTIONS);
     return this.toListItem(updated);
   }
 
@@ -443,6 +511,18 @@ function parseCsv(input: string): string[][] {
     rows.push(row);
   }
   return rows.filter((cells) => cells.some((cell) => cell.trim().length > 0));
+}
+
+function normalizeName(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function chunkRows<T>(rows: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let index = 0; index < rows.length; index += size) {
+    chunks.push(rows.slice(index, index + size));
+  }
+  return chunks;
 }
 
 function toJson(value: Record<string, unknown>): Prisma.InputJsonValue {

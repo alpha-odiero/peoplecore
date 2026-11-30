@@ -33,6 +33,24 @@ export class OutboxService {
       },
     });
   }
+
+  async publishMany(inputs: PublishEventInput[], client?: Prisma.TransactionClient): Promise<void> {
+    if (inputs.length === 0) return;
+    const db = client ?? this.prisma;
+    await db.domainEventOutbox.createMany({
+      data: inputs.map((input) => ({
+        tenantId: input.tenantId,
+        eventId: input.eventId ?? randomUUID(),
+        eventType: input.eventType,
+        aggregateType: input.aggregateType,
+        aggregateId: input.aggregateId,
+        payload: toJson(input.payload),
+        headers: toJson(input.headers ?? {}),
+        availableAt: input.availableAt ?? new Date(),
+      })),
+      skipDuplicates: true,
+    });
+  }
 }
 
 function toJson(value: Record<string, unknown>): Prisma.InputJsonValue {

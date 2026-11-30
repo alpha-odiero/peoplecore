@@ -36,6 +36,11 @@ const MAX_FAILED_LOGINS = 5;
 const LOCK_MINUTES = 15;
 const RESET_MINUTES = 30;
 
+const DEFAULT_LEAVE_TYPES = [
+  { code: 'ANNUAL', name: 'Annual leave', allowance: 20, accrual: 1.67, carryOver: true },
+  { code: 'SICK', name: 'Sick leave', allowance: 10, accrual: 0.83, carryOver: false },
+] as const;
+
 export interface IssuedSession {
   result: AuthResult;
   refreshToken: string;
@@ -242,6 +247,44 @@ export class AuthService {
             permissionVersion: 1,
           },
         });
+        const employee = await tx.employee.create({
+          data: {
+            tenantId: tenant.id,
+            employeeNumber: 'EMP-000001',
+            firstName: user.firstName ?? dto.name,
+            lastName: user.lastName ?? '',
+            workEmail: dto.email,
+            status: 'active',
+            hireDate: new Date(),
+            createdById: user.id,
+            updatedById: user.id,
+          },
+        });
+        await tx.user.update({
+          where: { id: user.id },
+          data: { employeeId: employee.id },
+        });
+        for (const leaveTypeSeed of DEFAULT_LEAVE_TYPES) {
+          const leaveType = await tx.leaveType.create({
+            data: {
+              tenantId: tenant.id,
+              code: leaveTypeSeed.code,
+              name: leaveTypeSeed.name,
+              annualAllowanceDays: leaveTypeSeed.allowance,
+              accrualPerMonthDays: leaveTypeSeed.accrual,
+              carryOverAllowed: leaveTypeSeed.carryOver,
+            },
+          });
+          await tx.leaveBalance.create({
+            data: {
+              tenantId: tenant.id,
+              employeeId: employee.id,
+              leaveTypeId: leaveType.id,
+              year: new Date().getUTCFullYear(),
+              allowanceDays: leaveTypeSeed.allowance,
+            },
+          });
+        }
         await tx.loginDirectory.upsert({
           where: { email_tenantRef: { email: dto.email, tenantRef: tenant.id } },
           update: { userId: user.id },

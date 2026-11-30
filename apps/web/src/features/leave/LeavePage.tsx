@@ -6,43 +6,148 @@ import { Modal } from '@/components/ui/Modal'
 import { employeesApi, leaveApi, type LeaveBalanceRecord, type LeaveRequestRecord, type LeaveTypeRecord } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 
-export function LeavePage() {
-  const { user } = useAuth()
-  const [types, setTypes] = useState<LeaveTypeRecord[]>([])
-  const [balances, setBalances] = useState<LeaveBalanceRecord[]>([])
-  const [requests, setRequests] = useState<LeaveRequestRecord[]>([])
-  const [employees, setEmployees] = useState<Array<{ id: string; firstName: string; lastName: string }>>([])
+type LeaveFormPayload = {
+  employeeId: string
+  leaveTypeId: string
+  startDate: string
+  endDate: string
+  reason?: string
+}
+
+type EmployeeOption = { id: string; firstName: string; lastName: string }
+
+type NewLeaveRequestModalProps = {
+  open: boolean
+  employees: EmployeeOption[]
+  types: LeaveTypeRecord[]
+  preferredEmployeeId?: string | null
+  onClose: () => void
+  onSubmit: (payload: LeaveFormPayload) => Promise<boolean>
+}
+
+function NewLeaveRequestModal({
+  open,
+  employees,
+  types,
+  preferredEmployeeId,
+  onClose,
+  onSubmit,
+}: NewLeaveRequestModalProps) {
   const [employeeId, setEmployeeId] = useState('')
   const [leaveTypeId, setLeaveTypeId] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [reason, setReason] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setEmployeeId((current) => {
+      if (current && employees.some((employee) => employee.id === current)) return current
+      if (preferredEmployeeId && employees.some((employee) => employee.id === preferredEmployeeId)) return preferredEmployeeId
+      return employees[0]?.id || ''
+    })
+    setLeaveTypeId((current) => {
+      if (current && types.some((type) => type.id === current)) return current
+      return types[0]?.id || ''
+    })
+  }, [open, employees, types, preferredEmployeeId])
+
+  const blockedReason =
+    !employees.length ? 'Create an employee before submitting a leave request.'
+      : !types.length ? 'No leave types are configured for this workspace.'
+        : !employeeId ? 'Select an employee.'
+          : !leaveTypeId ? 'Select a leave type.'
+            : !startDate || !endDate ? 'Choose a start and end date.'
+              : endDate < startDate ? 'End date must be on or after start date.'
+                : ''
+
+  async function handleSubmit() {
+    if (submitting || blockedReason) return
+    setSubmitting(true)
+    try {
+      const submitted = await onSubmit({ employeeId, leaveTypeId, startDate, endDate, reason: reason || undefined })
+      if (submitted) {
+        setStartDate('')
+        setEndDate('')
+        setReason('')
+        onClose()
+      }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Modal open={open} title="New leave request" onClose={onClose}>
+      <div className="space-y-4">
+        {(employees.length === 0 || types.length === 0) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {!employees.length && 'No employees are available. '}
+            {!types.length && 'No leave types are configured.'}
+          </div>
+        )}
+        <select value={employeeId} onChange={(event) => setEmployeeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
+          <option value="">Select employee</option>
+          {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.firstName} {employee.lastName}</option>)}
+        </select>
+        <select value={leaveTypeId} onChange={(event) => setLeaveTypeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
+          <option value="">Select leave type</option>
+          {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+        </select>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
+          <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
+        </div>
+        <textarea value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" placeholder="Reason (optional)" rows={3} />
+        {blockedReason && <p className="text-xs text-slate-500">{blockedReason}</p>}
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => void handleSubmit()} disabled={submitting || Boolean(blockedReason)}>{submitting ? 'Submitting...' : 'Submit request'}</Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+export function LeavePage() {
+  const { user } = useAuth()
+  const [types, setTypes] = useState<LeaveTypeRecord[]>([])
+  const [balances, setBalances] = useState<LeaveBalanceRecord[]>([])
+  const [requests, setRequests] = useState<LeaveRequestRecord[]>([])
+  const [employees, setEmployees] = useState<EmployeeOption[]>([])
   const [creating, setCreating] = useState(false)
   const [loading, setLoading] = useState(true)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const [typeRows, balanceRows, requestRows, employeeRows] = await Promise.all([
-        leaveApi.types(),
-        leaveApi.balances(),
-        leaveApi.requests({}),
-        employeesApi.list({ pageSize: 100 }),
-      ])
-      setTypes(typeRows)
-      setBalances(balanceRows)
-      setRequests(requestRows)
-      setEmployees(employeeRows.data)
-      setLeaveTypeId((current) => current || typeRows[0]?.id || '')
-      setEmployeeId((current) => current || user?.employeeId || employeeRows.data[0]?.id || '')
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to load leave data')
-    } finally {
-      setLoading(false)
-    }
-  }, [user?.employeeId])
+  const loadCatalog = useCallback(async () => {
+    const [typesResult, employeesResult] = await Promise.allSettled([
+      leaveApi.types(),
+      employeesApi.list({ pageSize: 100 }),
+    ])
+    if (typesResult.status === 'fulfilled') setTypes(typesResult.value)
+    else toast.error(typesResult.reason instanceof Error ? typesResult.reason.message : 'Unable to load leave types')
+    if (employeesResult.status === 'fulfilled') setEmployees(employeesResult.value.data)
+    else toast.error(employeesResult.reason instanceof Error ? employeesResult.reason.message : 'Unable to load employees')
+  }, [])
 
-  useEffect(() => { void load() }, [load])
+  const refreshActivity = useCallback(async () => {
+    const [balancesResult, requestsResult] = await Promise.allSettled([
+      leaveApi.balances(),
+      leaveApi.requests({}),
+    ])
+    if (balancesResult.status === 'fulfilled') setBalances(balancesResult.value)
+    else toast.error(balancesResult.reason instanceof Error ? balancesResult.reason.message : 'Unable to load leave balances')
+    if (requestsResult.status === 'fulfilled') setRequests(requestsResult.value)
+    else toast.error(requestsResult.reason instanceof Error ? requestsResult.reason.message : 'Unable to load leave requests')
+  }, [])
+
+  useEffect(() => {
+    void (async () => {
+      setLoading(true)
+      await Promise.all([loadCatalog(), refreshActivity()])
+      setLoading(false)
+    })()
+  }, [loadCatalog, refreshActivity])
 
   const summary = useMemo(() => ({
     allowance: balances.reduce((sum, row) => sum + row.allowanceDays, 0),
@@ -50,25 +155,23 @@ export function LeavePage() {
     pending: balances.reduce((sum, row) => sum + row.pendingDays, 0),
   }), [balances])
 
-  async function submit() {
+  const submitRequest = useCallback(async (payload: LeaveFormPayload) => {
     try {
-      await leaveApi.request({ employeeId, leaveTypeId, startDate, endDate, reason: reason || undefined })
+      await leaveApi.request(payload)
       toast.success('Leave request submitted')
-      setCreating(false)
-      setStartDate('')
-      setEndDate('')
-      setReason('')
-      await load()
+      await refreshActivity()
+      return true
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to submit leave request')
+      return false
     }
-  }
+  }, [refreshActivity])
 
   async function decide(id: string, decision: 'approved' | 'rejected') {
     try {
       await leaveApi.decide(id, decision)
       toast.success(`Leave ${decision}`)
-      await load()
+      await refreshActivity()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to update leave request')
     }
@@ -117,25 +220,14 @@ export function LeavePage() {
           </table>
         </div>
       </div>
-      <Modal open={creating} title="New leave request" onClose={() => setCreating(false)}>
-        <div className="space-y-4">
-          <select value={employeeId} onChange={(event) => setEmployeeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
-            {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.firstName} {employee.lastName}</option>)}
-          </select>
-          <select value={leaveTypeId} onChange={(event) => setLeaveTypeId(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500">
-            {types.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
-          </select>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
-            <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" />
-          </div>
-          <textarea value={reason} onChange={(event) => setReason(event.target.value)} className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-500" placeholder="Reason (optional)" rows={3} />
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setCreating(false)}>Cancel</Button>
-            <Button onClick={() => void submit()} disabled={!employeeId || !leaveTypeId || !startDate || !endDate}>Submit request</Button>
-          </div>
-        </div>
-      </Modal>
+      <NewLeaveRequestModal
+        open={creating}
+        employees={employees}
+        types={types}
+        preferredEmployeeId={user?.employeeId}
+        onClose={() => setCreating(false)}
+        onSubmit={submitRequest}
+      />
     </div>
   )
 }

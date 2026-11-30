@@ -70,10 +70,24 @@ export class LeaveService implements OnModuleInit {
       where: { id: dto.employeeId, tenantId },
     });
     if (!employee) throw new AppError(404, 'EMPLOYEE_NOT_FOUND', 'Employee was not found');
-    const leaveType = await this.prisma.leaveType.findFirst({
-      where: { id: dto.leaveTypeId, tenantId, isActive: true },
-    });
+    let leaveType = dto.leaveTypeId
+      ? await this.prisma.leaveType.findFirst({
+          where: { id: dto.leaveTypeId, tenantId, isActive: true },
+        })
+      : null;
+    if (!leaveType) {
+      leaveType = await this.prisma.leaveType.findFirst({
+        where: { tenantId, isActive: true, code: 'ANNUAL' },
+      });
+    }
+    if (!leaveType) {
+      leaveType = await this.prisma.leaveType.findFirst({
+        where: { tenantId, isActive: true },
+        orderBy: { code: 'asc' },
+      });
+    }
     if (!leaveType) throw new AppError(404, 'LEAVE_TYPE_NOT_FOUND', 'Leave type was not found');
+    const resolvedLeaveTypeId = leaveType.id;
 
     const start = new Date(dto.startDate);
     const end = new Date(dto.endDate);
@@ -102,7 +116,7 @@ export class LeaveService implements OnModuleInit {
         tenantId_employeeId_leaveTypeId_year: {
           tenantId,
           employeeId: dto.employeeId,
-          leaveTypeId: dto.leaveTypeId,
+          leaveTypeId: resolvedLeaveTypeId,
           year,
         },
       },
@@ -123,7 +137,7 @@ export class LeaveService implements OnModuleInit {
       data: {
         tenantId,
         employeeId: dto.employeeId,
-        leaveTypeId: dto.leaveTypeId,
+        leaveTypeId: resolvedLeaveTypeId,
         startDate: start,
         endDate: end,
         days,
@@ -150,7 +164,7 @@ export class LeaveService implements OnModuleInit {
           tenantId_employeeId_leaveTypeId_year: {
             tenantId,
             employeeId: dto.employeeId,
-            leaveTypeId: dto.leaveTypeId,
+            leaveTypeId: resolvedLeaveTypeId,
             year,
           },
         },
@@ -158,7 +172,7 @@ export class LeaveService implements OnModuleInit {
         create: {
           tenantId,
           employeeId: dto.employeeId,
-          leaveTypeId: dto.leaveTypeId,
+          leaveTypeId: resolvedLeaveTypeId,
           year,
           allowanceDays: allowance,
           pendingDays: days,

@@ -42,8 +42,9 @@ export class CreateLeaveRequestDto {
   @IsUUID()
   employeeId!: string;
 
+  @IsOptional()
   @IsUUID()
-  leaveTypeId!: string;
+  leaveTypeId?: string;
 
   @IsDateString()
   startDate!: string;

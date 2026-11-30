@@ -710,7 +710,7 @@ export const leaveApi = {
   balances: (employeeId?: string) => apiClient.get<LeaveBalanceRecord[]>(`/leave/balances${queryString({ employeeId })}`),
   requests: (params: { employeeId?: string; status?: string } = {}) =>
     apiClient.get<LeaveRequestRecord[]>(`/leave/requests${queryString(params)}`),
-  request: (body: { employeeId: string; leaveTypeId: string; startDate: string; endDate: string; reason?: string }) =>
+  request: (body: { employeeId: string; leaveTypeId?: string; startDate: string; endDate: string; reason?: string }) =>
     apiClient.post<LeaveRequestRecord>('/leave/requests', body),
   decide: (id: string, decision: 'approved' | 'rejected') =>
     apiClient.patch<LeaveRequestRecord>(`/leave/requests/${id}/decision`, { decision }),

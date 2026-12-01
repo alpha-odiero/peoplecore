@@ -142,7 +142,7 @@ export function MarketingLayout() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 text-center sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10 md:py-16 md:text-left">
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 text-center sm:px-6 sm:py-14 md:grid-cols-[1.6fr_1fr] md:gap-10 md:py-16 md:text-left">
           <div className="flex flex-col items-center md:items-start">
             <Logo variant="light" className="h-10 w-auto object-contain" />
             <p className="mt-5 max-w-sm text-sm leading-7 text-slate-600">Employee management software for teams that need records, workflows, and reporting in one clear workspace.</p>
@@ -151,16 +151,6 @@ export function MarketingLayout() {
               <Link to="/register" className="rounded-full bg-brand-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700">Get Started</Link>
             </div>
           </div>
-          <nav aria-label="Explore links">
-            <p className="text-sm font-bold text-slate-900">Explore</p>
-            <ul className="mt-4 space-y-3 text-sm text-slate-600">
-              <li><Link className="transition hover:text-brand-700" to="/">Home</Link></li>
-              <li><Link className="transition hover:text-brand-700" to="/about">About</Link></li>
-              <li><Link className="transition hover:text-brand-700" to="/features">Features</Link></li>
-              <li><Link className="transition hover:text-brand-700" to="/faqs">FAQs</Link></li>
-              <li><Link className="transition hover:text-brand-700" to="/docs">Docs</Link></li>
-            </ul>
-          </nav>
           <nav aria-label="Product links">
             <p className="text-sm font-bold text-slate-900">Product</p>
             <ul className="mt-4 space-y-3 text-sm text-slate-600">

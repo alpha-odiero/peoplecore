@@ -75,7 +75,7 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#070b14]">
+    <div className="relative min-h-[100svh] overflow-x-hidden bg-[#070b14]">
       <SeoHead {...LOGIN_SEO} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_20%,rgba(249,115,22,0.28),transparent_45%),radial-gradient(ellipse_at_80%_10%,rgba(251,146,60,0.18),transparent_40%),radial-gradient(ellipse_at_80%_80%,rgba(234,88,12,0.16),transparent_45%)]" />
       <div className="absolute inset-0 opacity-[0.15]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
@@ -83,7 +83,7 @@ export function LoginPage() {
       <div className="absolute right-0 top-0 h-[500px] w-[500px] rounded-full bg-brand-500/10 blur-3xl" />
       <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-brand-400/10 blur-3xl" />
 
-      <div className="relative mx-auto flex min-h-screen max-w-7xl items-center px-4 py-10 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl items-start px-4 py-6 sm:px-6 sm:py-10 lg:items-center lg:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="hidden lg:block">
             <div className="mt-10 max-w-xl lg:mt-14">
@@ -121,16 +121,16 @@ export function LoginPage() {
 
           <div className="w-full">
             <div className="mx-auto w-full max-w-md">
-              <div className="mb-6 lg:hidden">
-                <AuthLogo />
-              </div>
-
-              <div className="relative rounded-[2rem] border border-white/10 bg-white/[0.96] p-8 shadow-2xl shadow-black/25 backdrop-blur-xl sm:p-10">
+              <div className="relative rounded-[1.75rem] border border-white/10 bg-white/[0.96] p-6 shadow-2xl shadow-black/25 backdrop-blur-xl sm:rounded-[2rem] sm:p-8 lg:p-10">
                 <div className="absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
 
-                <div className="mb-8">
+                <div className="mb-6 flex justify-center lg:hidden">
+                  <AuthLogo />
+                </div>
+
+                <div className="mb-7 sm:mb-8">
                   <div className="mb-3 inline-flex rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-100">Welcome back</div>
-                  <h1 className="text-3xl font-bold tracking-tight text-slate-900">Sign in to your account</h1>
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Sign in to your account</h1>
                   <p className="mt-2 text-sm leading-6 text-slate-500">Enter your credentials to access your workspace.</p>
                 </div>
 
@@ -141,7 +141,7 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>
                       </div>
-                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} />
+                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-[16px] text-slate-900 outline-none transition placeholder:text-slate-400 sm:text-sm focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} />
                     </div>
                     <span className="mt-1.5 block text-xs text-slate-500">Leave blank to sign in with a unique email, or use the slug from your invite or registration details.</span>
                   </label>
@@ -152,7 +152,7 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
                       </div>
-                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="name@company.com" autoComplete="email" required />
+                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-[16px] text-slate-900 outline-none transition placeholder:text-slate-400 sm:text-sm focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="name@company.com" autoComplete="email" required />
                     </div>
                   </label>
 
@@ -162,14 +162,14 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>
                       </div>
-                      <input type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-14 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="Enter your password" autoComplete="current-password" required />
+                      <input type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-14 text-[16px] text-slate-900 outline-none transition placeholder:text-slate-400 sm:text-sm focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="Enter your password" autoComplete="current-password" required />
                       <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
                         {showPw ? 'Hide' : 'Show'}
                       </button>
                     </div>
                   </label>
 
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm">
                     <label className="flex items-center gap-2 text-slate-600">
                       <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                       Remember me

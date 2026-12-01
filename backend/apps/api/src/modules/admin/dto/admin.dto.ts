@@ -93,9 +93,6 @@ export class AssignRoleDto {
 }
 
 export class UpdateRolePermissionsDto {
-  @IsUUID()
-  roleId!: string;
-
   @IsArray()
   @ArrayMaxSize(PERMISSIONS.length)
   @IsIn(PERMISSIONS as unknown as string[], { each: true })

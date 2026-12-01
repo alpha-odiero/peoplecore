@@ -18,7 +18,6 @@ import type {
   AssignRoleDto,
   AuditQueryDto,
   InviteUserDto,
-  UpdateRolePermissionsDto,
 } from './dto/admin.dto';
 
 const userInclude = {
@@ -297,32 +296,33 @@ export class AdminService {
   }
 
   async updateRolePermissions(
-    dto: UpdateRolePermissionsDto,
+    roleId: string,
+    permissionKeys: string[],
     tenantId: string,
     actorUserId: string,
   ): Promise<RoleListItem> {
-    const role = await this.prisma.role.findFirst({ where: { id: dto.roleId, tenantId } });
+    const role = await this.prisma.role.findFirst({ where: { id: roleId, tenantId } });
     if (!role) throw new AppError(404, 'ROLE_NOT_FOUND', 'Role was not found');
     const permissions = await this.prisma.permission.findMany({
-      where: { key: { in: dto.permissionKeys } },
+      where: { key: { in: permissionKeys } },
       select: { id: true, key: true },
     });
-    if (permissions.length !== dto.permissionKeys.length) {
+    if (permissions.length !== permissionKeys.length) {
       throw new AppError(422, 'INVALID_PERMISSIONS', 'One or more permissions are invalid');
     }
 
     await this.prisma.$transaction(async (tx) => {
-      await tx.rolePermission.deleteMany({ where: { tenantId, roleId: dto.roleId } });
+      await tx.rolePermission.deleteMany({ where: { tenantId, roleId } });
       await tx.rolePermission.createMany({
         data: permissions.map((permission) => ({
           tenantId,
-          roleId: dto.roleId,
+          roleId,
           permissionId: permission.id,
         })),
         skipDuplicates: true,
       });
       const assignments = await tx.userRole.findMany({
-        where: { tenantId, roleId: dto.roleId },
+        where: { tenantId, roleId },
         select: { userId: true },
       });
       const userIds = [...new Set(assignments.map((assignment) => assignment.userId))];
@@ -339,8 +339,8 @@ export class AdminService {
           actorType: 'user',
           action: 'role.permissions_updated',
           resourceType: 'role',
-          resourceId: dto.roleId,
-          after: toJson({ permissionKeys: dto.permissionKeys }),
+          resourceId: roleId,
+          after: toJson({ permissionKeys }),
           metadata: {} as Prisma.InputJsonValue,
           correlationId: getRequestContext().correlationId || undefined,
           requestId: getRequestContext().requestId || undefined,
@@ -349,7 +349,7 @@ export class AdminService {
     });
 
     const updated = await this.prisma.role.findUniqueOrThrow({
-      where: { id: dto.roleId },
+      where: { id: roleId },
       include: roleInclude,
     });
     return this.toRoleListItem(updated);

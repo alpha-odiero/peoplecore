@@ -81,7 +81,8 @@ export class AdminController {
   ): Promise<RoleListItem> {
     const principal = this.requirePrincipal(user);
     return this.adminService.updateRolePermissions(
-      { ...dto, roleId: id },
+      id,
+      dto.permissionKeys,
       principal.tenantId,
       principal.id,
     );

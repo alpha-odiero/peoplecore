@@ -223,8 +223,8 @@ export function HomePage() {
           <h2 className="relative mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl">Ready to build a better workplace?</h2>
           <p className="relative mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-300">Create your PeopleCore workspace and start with employee records, departments, and the workflows your team needs.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-900/30 transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">Get Started <Glyph name="arrow" className="h-4 w-4" /></Link>
-            <Link to="/login" className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">Sign In</Link>
+            <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-brand-900/30 transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">Create your workspace <Glyph name="arrow" className="h-4 w-4" /></Link>
+            <Link to="/features" className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">Explore features</Link>
           </div>
         </div>
       </section>

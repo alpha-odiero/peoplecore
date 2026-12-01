@@ -3,7 +3,13 @@ import type { FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useAuth } from '@/lib/auth'
-import { authApi, getSavedTenantSlug } from '@/lib/api'
+import {
+  ApiError,
+  authApi,
+  createRequestId,
+  getSavedTenantSlug,
+  logAuthPerformance,
+} from '@/lib/api'
 import { AuthLogo } from '@/components/ui/AuthLogo'
 import { SeoHead, LOGIN_SEO } from '@/components/seo/SeoHead'
 
@@ -22,18 +28,32 @@ export function LoginPage() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (loading) return
     setLoading(true)
+    const requestId = createRequestId()
+    const startedAt = performance.now()
+    let outcome: 'success' | 'error' = 'error'
+    let statusCode: number | undefined
     try {
-      await login(email, password, tenantSlug.trim())
+      await login(email, password, tenantSlug.trim(), requestId)
+      outcome = 'success'
       toast.success('Welcome back!')
       const queryRedirect = new URLSearchParams(location.search).get('redirect')
       const safeRedirect = queryRedirect?.startsWith('/') && !queryRedirect.startsWith('//') ? queryRedirect : '/dashboard'
       const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname ?? safeRedirect
       navigate(from, { replace: true })
     } catch (err) {
+      statusCode = err instanceof ApiError ? err.status : undefined
       toast.error(err instanceof Error ? err.message : 'Unable to sign in')
     } finally {
       setLoading(false)
+      logAuthPerformance({
+        event: 'auth.login.flow',
+        requestId,
+        durationMs: performance.now() - startedAt,
+        outcome,
+        statusCode,
+      })
     }
   }
 
@@ -121,7 +141,7 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"/></svg>
                       </div>
-                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} />
+                      <input type="text" value={tenantSlug} onChange={(e) => setTenantSlug(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="e.g. demo" autoComplete="organization" spellCheck={false} />
                     </div>
                     <span className="mt-1.5 block text-xs text-slate-500">Leave blank to sign in with a unique email, or use the slug from your invite or registration details.</span>
                   </label>
@@ -132,7 +152,7 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
                       </div>
-                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="name@company.com" autoComplete="email" required />
+                      <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="name@company.com" autoComplete="email" required />
                     </div>
                   </label>
 
@@ -142,7 +162,7 @@ export function LoginPage() {
                       <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-600">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>
                       </div>
-                      <input type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-14 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10" placeholder="Enter your password" autoComplete="current-password" required />
+                      <input type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-12 pr-14 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60" placeholder="Enter your password" autoComplete="current-password" required />
                       <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
                         {showPw ? 'Hide' : 'Show'}
                       </button>
@@ -154,7 +174,7 @@ export function LoginPage() {
                       <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                       Remember me
                     </label>
-                    <button type="button" onClick={onForgotPassword} className="font-medium text-brand-600 hover:text-brand-700">Forgot password?</button>
+                    <button type="button" onClick={onForgotPassword} disabled={loading} className="font-medium text-brand-600 hover:text-brand-700 disabled:opacity-60">Forgot password?</button>
                   </div>
 
                   <button type="submit" disabled={loading} className="group relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-brand-600/35 focus:ring-4 focus:ring-brand-500/20 disabled:translate-y-0 disabled:opacity-60">

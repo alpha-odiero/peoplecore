@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { PinoLogger } from '../../common/pino-logger.service';
 
+const CACHE_CONNECT_TIMEOUT_MS = 1_200;
+
 interface MemoryEntry {
   value: string;
   expiresAt: number | null;
@@ -32,10 +34,12 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
         lazyConnect: true,
         maxRetriesPerRequest: 1,
         enableOfflineQueue: false,
+        connectTimeout: CACHE_CONNECT_TIMEOUT_MS,
       });
-      await this.client.connect();
+      await connectWithTimeout(this.client, CACHE_CONNECT_TIMEOUT_MS);
       this.logger.info('Redis connected');
     } catch (error) {
+      this.client?.disconnect();
       this.client = null;
       if (!this.fallbackEnabled) throw error;
       this.logger.warn({ err: error }, 'Redis unavailable; using in-memory cache fallback');
@@ -105,4 +109,23 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
     }
     return { ok: this.fallbackEnabled, mode: 'memory' };
   }
+}
+
+function connectWithTimeout(client: Redis, timeoutMs: number): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`Redis connection timed out after ${timeoutMs}ms`)),
+      timeoutMs,
+    );
+    client.connect().then(
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
 }

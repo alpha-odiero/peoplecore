@@ -49,7 +49,14 @@ export function parseDatabaseTarget(value: string | undefined): DatabaseTarget |
   };
 }
 
-export async function runDatabaseDiagnostics(phase: string): Promise<DatabaseDiagnosticsResult> {
+export interface DatabaseDiagnosticsOptions {
+  probeNetwork?: boolean;
+}
+
+export async function runDatabaseDiagnostics(
+  phase: string,
+  options: DatabaseDiagnosticsOptions = {},
+): Promise<DatabaseDiagnosticsResult> {
   const configured = process.env.DATABASE_URL;
   if (!configured) {
     emit({ phase, configured: false, reason: 'missing' });
@@ -67,7 +74,7 @@ export async function runDatabaseDiagnostics(phase: string): Promise<DatabaseDia
     return { reason: 'invalid', target: null, network: null };
   }
 
-  const network = await probeDatabaseNetwork(target);
+  const network = options.probeNetwork === false ? null : await probeDatabaseNetwork(target);
   emit({
     phase,
     configured: true,

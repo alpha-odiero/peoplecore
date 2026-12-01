@@ -44,6 +44,32 @@ export class ApiError extends Error {
   }
 }
 
+export function createRequestId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+
+export function logAuthPerformance(input: {
+  event: string
+  requestId: string
+  durationMs: number
+  outcome: 'success' | 'error'
+  statusCode?: number
+}): void {
+  if (typeof performance !== 'undefined') {
+    performance.mark(`${input.event}:${input.outcome}:${input.requestId}`)
+  }
+  console.debug(
+    '[auth-performance]',
+    JSON.stringify({
+      ...input,
+      durationMs: Math.round(input.durationMs * 100) / 100,
+    }),
+  )
+}
+
 function readSession(): StoredSession | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
@@ -127,10 +153,14 @@ function getCsrfToken(): string | null {
   return match ? decodeURIComponent(match[1] ?? '') : null
 }
 
-function baseHeaders(headers?: Record<string, string | undefined>): Record<string, string> {
+function baseHeaders(
+  headers?: Record<string, string | undefined>,
+  requestId: string = createRequestId(),
+): Record<string, string> {
   const merged: Record<string, string | undefined> = {
     'Content-Type': 'application/json',
     'X-Tenant-Slug': getTenantSlug(),
+    'X-Request-Id': requestId,
     ...(headers ?? {}),
   }
   return Object.fromEntries(
@@ -289,12 +319,38 @@ export const apiClient = {
 }
 
 export const authApi = {
-  login: (email: string, password: string, tenantSlug?: string) =>
-    apiClient.post<AuthResult>(
-      '/auth/login',
-      { email, password, tenantSlug: tenantSlug || undefined },
-      { headers: { 'X-Tenant-Slug': tenantSlug || undefined } },
-    ),
+  login: async (email: string, password: string, tenantSlug?: string, requestId?: string) => {
+    const traceId = requestId ?? createRequestId()
+    const startedAt = typeof performance === 'undefined' ? 0 : performance.now()
+    try {
+      const result = await apiClient.post<AuthResult>(
+        '/auth/login',
+        { email, password, tenantSlug: tenantSlug || undefined },
+        {
+          headers: {
+            'X-Tenant-Slug': tenantSlug || undefined,
+            'X-Request-Id': traceId,
+          },
+        },
+      )
+      logAuthPerformance({
+        event: 'auth.login.api',
+        requestId: traceId,
+        durationMs: startedAt ? performance.now() - startedAt : 0,
+        outcome: 'success',
+      })
+      return result
+    } catch (error) {
+      logAuthPerformance({
+        event: 'auth.login.api',
+        requestId: traceId,
+        durationMs: startedAt ? performance.now() - startedAt : 0,
+        outcome: 'error',
+        statusCode: error instanceof ApiError ? error.status : undefined,
+      })
+      throw error
+    }
+  },
   register: (name: string, tenantName: string, email: string, password: string) =>
     apiClient.post<AuthResult>('/auth/register', { name, tenantName, email, password }),
   forgotPassword: (email: string, tenantSlug?: string) =>

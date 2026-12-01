@@ -16,12 +16,17 @@ import { hash, verify } from 'argon2';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { AppError } from '../../common/app-error';
 import { PinoLogger } from '../../common/pino-logger.service';
+import { PerformanceTracker } from '../../common/performance-tracker';
 import { getRequestContext } from '../../common/request-context.storage';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { OutboxService } from '../outbox/outbox.service';
 import { CacheService } from '../cache/cache.service';
-import { PrincipalService } from './principal.service';
+import {
+  buildPrincipal,
+  principalUserInclude,
+  PrincipalService,
+} from './principal.service';
 import type { AccessTokenPayload } from './auth.types';
 import type { ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto } from './dto/auth.dto';
 
@@ -47,12 +52,6 @@ export interface IssuedSession {
   csrfToken: string;
 }
 
-interface SessionUser {
-  id: string;
-  tenantId: string;
-  email: string;
-}
-
 @Injectable()
 export class AuthService {
   constructor(
@@ -69,6 +68,10 @@ export class AuthService {
   async login(dto: LoginDto, request: Request): Promise<IssuedSession> {
     const email = dto.email.trim().toLowerCase();
     const requestId = getRequestContext().requestId;
+    const emailIdentifier = email
+      ? createHash('sha256').update(email).digest('hex').slice(0, 16)
+      : undefined;
+    const tracker = new PerformanceTracker();
     const log = (stage: string, fields: Record<string, unknown> = {}) =>
       this.logger.structured(
         'info',
@@ -76,59 +79,108 @@ export class AuthService {
           event: 'auth.login',
           requestId,
           stage,
-          emailIdentifier: email ? createHash('sha256').update(email).digest('hex').slice(0, 16) : undefined,
+          emailIdentifier,
           ...fields,
         },
         'auth login attempt',
       );
+    let outcome = 'failed';
 
-    log('tenant_resolution_started', { explicitTenantProvided: Boolean(dto.tenantSlug || request.header('x-tenant-slug')) });
-    const tenant = await this.resolveLoginTenant(email, dto.tenantSlug, request);
-    const tenantId = tenant.id;
-    log('tenant_resolved', { tenantId });
-
-    const user = await this.prisma.withTenant(tenantId, (tx) =>
-      tx.user.findFirst({ where: { tenantId, email } }),
-    );
-    if (!user || user.status !== 'active') {
-      await verify(await dummyPasswordHash(), dto.password).catch(() => false);
-      log('user_lookup_failed', { userFound: Boolean(user), accountActive: Boolean(user && user.status === 'active'), failureCode: 'USER_NOT_FOUND_OR_INACTIVE' });
-      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
-    }
-    log('user_lookup_succeeded', { userId: user.id, accountStatus: user.status, passwordHashFieldExists: Boolean(user.passwordHash) });
-
-    if (user.lockedUntil && user.lockedUntil > new Date()) {
-      log('account_locked', { userId: user.id, failureCode: 'ACCOUNT_LOCKED' });
-      throw new AppError(423, 'ACCOUNT_LOCKED', 'Account is temporarily locked');
-    }
-
-    let validPassword = false;
     try {
-      validPassword = await verify(user.passwordHash, dto.password);
-    } catch {
-      validPassword = false;
-    }
-    if (!validPassword) {
-      await this.registerFailedLogin(tenantId, user.id, email, request);
-      log('password_verification_failed', { userId: user.id, failureCode: 'PASSWORD_MISMATCH' });
-      throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
-    }
-    log('password_verification_succeeded', { userId: user.id });
+      log('tenant_resolution_started', {
+        explicitTenantProvided: Boolean(dto.tenantSlug || request.header('x-tenant-slug')),
+      });
+      const tenant = await tracker.measure('tenantResolution', () =>
+        this.resolveLoginTenant(email, dto.tenantSlug, request),
+      );
+      const tenantId = tenant.id;
+      log('tenant_resolved', { tenantId });
 
-    await this.cache.del(`login-fail:${tenantId}:${email}`);
-    await this.prisma.withTenant(tenantId, (tx) =>
-      tx.user.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null },
-      }),
-    );
-    try {
-      const issued = await this.createSession(user, tenant.slug, request);
-      log('session_created', { userId: user.id });
-      return issued;
-    } catch (error) {
-      log('session_creation_failed', { userId: user.id, failureCode: 'SESSION_CREATION_FAILED' });
-      throw error;
+      const user = await tracker.measure('userLookup', () =>
+        this.prisma.withTenant(tenantId, (tx) =>
+          tx.user.findFirst({
+            where: { tenantId, email },
+            include: principalUserInclude(),
+          }),
+        ),
+      );
+      if (!user || user.status !== 'active') {
+        await tracker.measure('passwordVerification', async () =>
+          verify(await dummyPasswordHash(), dto.password).catch(() => false),
+        );
+        log('user_lookup_failed', {
+          userFound: Boolean(user),
+          accountActive: Boolean(user && user.status === 'active'),
+          failureCode: 'USER_NOT_FOUND_OR_INACTIVE',
+        });
+        throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+      }
+      log('user_lookup_succeeded', {
+        userId: user.id,
+        accountStatus: user.status,
+        passwordHashFieldExists: Boolean(user.passwordHash),
+      });
+
+      if (user.lockedUntil && user.lockedUntil > new Date()) {
+        log('account_locked', { userId: user.id, failureCode: 'ACCOUNT_LOCKED' });
+        throw new AppError(423, 'ACCOUNT_LOCKED', 'Account is temporarily locked');
+      }
+
+      const validPassword = await tracker.measure('passwordVerification', async () => {
+        try {
+          return await verify(user.passwordHash, dto.password);
+        } catch {
+          return false;
+        }
+      });
+      if (!validPassword) {
+        await this.registerFailedLogin(tenantId, user.id, email, request);
+        log('password_verification_failed', {
+          userId: user.id,
+          failureCode: 'PASSWORD_MISMATCH',
+        });
+        throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+      }
+      log('password_verification_succeeded', { userId: user.id });
+
+      await Promise.all([
+        tracker.measure('failureCounterClear', () => this.cache.del(`login-fail:${tenantId}:${email}`)),
+        tracker.measure('lastLoginUpdate', () =>
+          this.prisma.withTenant(tenantId, (tx) =>
+            tx.user.update({
+              where: { id: user.id },
+              data: { lastLoginAt: new Date(), failedLoginCount: 0, lockedUntil: null },
+            }),
+          ),
+        ),
+      ]);
+
+      try {
+        const issued = await tracker.measure('sessionCreation', () =>
+          this.createSession(buildPrincipal(user), tenant.slug, request, tracker),
+        );
+        log('session_created', { userId: user.id });
+        outcome = 'success';
+        return issued;
+      } catch (error) {
+        log('session_creation_failed', {
+          userId: user.id,
+          failureCode: 'SESSION_CREATION_FAILED',
+        });
+        throw error;
+      }
+    } finally {
+      this.logger.structured(
+        'info',
+        {
+          event: 'auth.login.performance',
+          requestId,
+          emailIdentifier,
+          outcome,
+          ...tracker.snapshot(),
+        },
+        'auth login performance',
+      );
     }
   }
 
@@ -138,6 +190,14 @@ export class AuthService {
     request: Request,
   ): Promise<{ id: string; slug: string }> {
     const slug = (explicitSlug ?? request.header('x-tenant-slug'))?.trim().toLowerCase();
+    const requestContext = getRequestContext();
+    if (
+      slug &&
+      requestContext.tenantId &&
+      requestContext.tenantSlug?.toLowerCase() === slug
+    ) {
+      return { id: requestContext.tenantId, slug: requestContext.tenantSlug };
+    }
     if (slug) {
       const tenant = await this.prisma.tenant.findUnique({
         where: { slug },
@@ -333,93 +393,127 @@ export class AuthService {
       },
     );
 
-    return this.createSession(created.user, created.tenant.slug, request);
+    const principal = await this.principalService.load(created.user.tenantId, created.user.id);
+    return this.createSession(principal, created.tenant.slug, request);
   }
 
   async refresh(refreshToken: string, request: Request, csrfToken: string): Promise<IssuedSession> {
-    const tokenHash = hashToken(refreshToken);
-    const stored = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash },
-      include: { user: { include: { tenant: true } } },
-    });
+    const tracker = new PerformanceTracker();
+    const requestId = getRequestContext().requestId;
+    let outcome = 'failed';
 
-    if (!stored || stored.status !== 'active') {
-      if (stored) await this.revokeFamily(stored.familyId, 'refresh_reuse_detected');
-      await this.auditSafety(stored?.tenantId, 'auth.refresh.rejected', stored?.id, {
-        reason: 'invalid_or_reused_refresh_token',
-      });
-      throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid');
-    }
-    if (stored.expiresAt <= new Date()) {
-      await this.prisma.refreshToken.update({
-        where: { id: stored.id },
-        data: { status: 'expired' },
-      });
-      throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token has expired');
-    }
-    if (stored.user.status !== 'active' || stored.user.tenant.status !== 'active') {
-      throw new AppError(401, 'UNAUTHENTICATED', 'Account is not active');
-    }
+    try {
+      const tokenHash = hashToken(refreshToken);
+      const stored = await tracker.measure('tokenLookup', () =>
+        this.prisma.refreshToken.findUnique({
+          where: { tokenHash },
+          include: {
+            user: {
+              include: {
+                tenant: true,
+                userRoles: principalUserInclude().userRoles,
+              },
+            },
+          },
+        }),
+      );
 
-    const now = new Date();
-    const newToken = randomBytes(48).toString('base64url');
-    const newTokenId = randomUUID();
-    const refreshTtl = this.numberConfig('PC_JWT_REFRESH_TTL', 1_209_600);
-    let concurrentReuse = false;
-
-    await this.prisma.$transaction(async (tx) => {
-      const rotated = await tx.refreshToken.updateMany({
-        where: { id: stored.id, status: 'active' },
-        data: { status: 'rotated', usedAt: now },
-      });
-      if (rotated.count !== 1) {
-        concurrentReuse = true;
-        return;
+      if (!stored || stored.status !== 'active') {
+        if (stored) await this.revokeFamily(stored.familyId, 'refresh_reuse_detected');
+        await this.auditSafety(stored?.tenantId, 'auth.refresh.rejected', stored?.id, {
+          reason: 'invalid_or_reused_refresh_token',
+        });
+        throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid');
       }
-      await tx.refreshToken.create({
-        data: {
-          id: newTokenId,
+      if (stored.expiresAt <= new Date()) {
+        await this.prisma.refreshToken.update({
+          where: { id: stored.id },
+          data: { status: 'expired' },
+        });
+        throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token has expired');
+      }
+      if (stored.user.status !== 'active' || stored.user.tenant.status !== 'active') {
+        throw new AppError(401, 'UNAUTHENTICATED', 'Account is not active');
+      }
+
+      const now = new Date();
+      const newToken = randomBytes(48).toString('base64url');
+      const newTokenId = randomUUID();
+      const refreshTtl = this.numberConfig('PC_JWT_REFRESH_TTL', 1_209_600);
+      let concurrentReuse = false;
+
+      await tracker.measure('rotation', () =>
+        this.prisma.$transaction(async (tx) => {
+          const rotated = await tx.refreshToken.updateMany({
+            where: { id: stored.id, status: 'active' },
+            data: { status: 'rotated', usedAt: now },
+          });
+          if (rotated.count !== 1) {
+            concurrentReuse = true;
+            return;
+          }
+          await tx.refreshToken.create({
+            data: {
+              id: newTokenId,
+              tenantId: stored.tenantId,
+              userId: stored.userId,
+              familyId: stored.familyId,
+              tokenHash: hashToken(newToken),
+              expiresAt: new Date(now.getTime() + refreshTtl * 1000),
+              replacedById: stored.id,
+              ip: request.ip ?? null,
+              userAgent: request.header('user-agent') ?? null,
+            },
+          });
+          await tx.refreshToken.update({
+            where: { id: stored.id },
+            data: { replacedById: newTokenId },
+          });
+        }),
+      );
+      if (concurrentReuse) {
+        await this.revokeFamily(stored.familyId, 'refresh_concurrent_reuse');
+        throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token was already used');
+      }
+
+      const principal = buildPrincipal(stored.user);
+      const accessToken = await tracker.measure('tokenGeneration', () =>
+        this.signAccessToken(principal),
+      );
+      await tracker.measure('auditWrite', () =>
+        this.audit.write({
           tenantId: stored.tenantId,
-          userId: stored.userId,
-          familyId: stored.familyId,
-          tokenHash: hashToken(newToken),
-          expiresAt: new Date(now.getTime() + refreshTtl * 1000),
-          replacedById: stored.id,
-          ip: request.ip ?? null,
-          userAgent: request.header('user-agent') ?? null,
+          actorUserId: stored.userId,
+          action: 'auth.refresh',
+          resourceType: 'user',
+          resourceId: stored.userId,
+          metadata: { familyId: stored.familyId },
+        }),
+      );
+      outcome = 'success';
+
+      return {
+        result: {
+          accessToken,
+          expiresIn: this.numberConfig('PC_JWT_ACCESS_TTL', 900),
+          tenantSlug: stored.user.tenant.slug,
+          user: principal,
         },
-      });
-      await tx.refreshToken.update({
-        where: { id: stored.id },
-        data: { replacedById: newTokenId },
-      });
-    });
-    if (concurrentReuse) {
-      await this.revokeFamily(stored.familyId, 'refresh_concurrent_reuse');
-      throw new AppError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token was already used');
+        refreshToken: newToken,
+        csrfToken,
+      };
+    } finally {
+      this.logger.structured(
+        'info',
+        {
+          event: 'auth.refresh.performance',
+          requestId,
+          outcome,
+          ...tracker.snapshot(),
+        },
+        'auth refresh performance',
+      );
     }
-
-    const principal = await this.principalService.load(stored.tenantId, stored.userId);
-    const accessToken = await this.signAccessToken(principal);
-    await this.audit.write({
-      tenantId: stored.tenantId,
-      actorUserId: stored.userId,
-      action: 'auth.refresh',
-      resourceType: 'user',
-      resourceId: stored.userId,
-      metadata: { familyId: stored.familyId },
-    });
-
-    return {
-      result: {
-        accessToken,
-        expiresIn: this.numberConfig('PC_JWT_ACCESS_TTL', 900),
-        tenantSlug: stored.user.tenant.slug,
-        user: principal,
-      },
-      refreshToken: newToken,
-      csrfToken,
-    };
   }
 
   async logout(refreshToken: string | undefined, request: Request): Promise<void> {
@@ -532,34 +626,43 @@ export class AuthService {
   }
 
   private async createSession(
-    user: SessionUser,
+    principal: AuthenticatedUser,
     tenantSlug: string,
     request: Request,
+    tracker?: PerformanceTracker,
   ): Promise<IssuedSession> {
-    const principal = await this.principalService.load(user.tenantId, user.id);
-    const accessToken = await this.signAccessToken(principal);
+    const accessToken = await this.track(tracker, 'tokenGeneration', () =>
+      this.signAccessToken(principal),
+    );
     const refreshToken = randomBytes(48).toString('base64url');
     const refreshTtl = this.numberConfig('PC_JWT_REFRESH_TTL', 1_209_600);
 
-    await this.prisma.refreshToken.create({
-      data: {
-        tenantId: user.tenantId,
-        userId: user.id,
-        familyId: randomUUID(),
-        tokenHash: hashToken(refreshToken),
-        expiresAt: new Date(Date.now() + refreshTtl * 1000),
-        ip: request.ip ?? null,
-        userAgent: request.header('user-agent') ?? null,
-      },
-    });
-    await this.audit.write({
-      tenantId: user.tenantId,
-      actorUserId: user.id,
-      action: 'auth.session.created',
-      resourceType: 'user',
-      resourceId: user.id,
-      metadata: { ip: request.ip ?? null },
-    });
+    await this.track(tracker, 'refreshPersistence', () =>
+      this.prisma.refreshToken.create({
+        data: {
+          tenantId: principal.tenantId,
+          userId: principal.id,
+          familyId: randomUUID(),
+          tokenHash: hashToken(refreshToken),
+          expiresAt: new Date(Date.now() + refreshTtl * 1000),
+          ip: request.ip ?? null,
+          userAgent: request.header('user-agent') ?? null,
+        },
+      }),
+    );
+    await this.track(tracker, 'auditWrite', () =>
+      this.audit.write({
+        tenantId: principal.tenantId,
+        actorUserId: principal.id,
+        action: 'auth.session.created',
+        resourceType: 'user',
+        resourceId: principal.id,
+        metadata: { ip: request.ip ?? null },
+      }),
+    );
+    void this.principalService
+      .cachePrincipal(principal.tenantId, principal.id, principal)
+      .catch(() => undefined);
 
     return {
       result: {
@@ -571,6 +674,15 @@ export class AuthService {
       refreshToken,
       csrfToken: randomBytes(24).toString('base64url'),
     };
+  }
+
+  private async track<T>(
+    tracker: PerformanceTracker | undefined,
+    stage: string,
+    operation: () => Promise<T>,
+  ): Promise<T> {
+    if (!tracker) return operation();
+    return tracker.measure(stage, operation);
   }
 
   private async signAccessToken(principal: AuthenticatedUser): Promise<string> {

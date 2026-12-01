@@ -60,9 +60,10 @@ Copy both database strings from **Supabase Dashboard → Project Settings → Da
 Both should be the same Session pooler string, copied verbatim (including any query parameters). The Docker entrypoint falls back to `DATABASE_URL` when `DIRECT_URL` is omitted. Set JWT/CSRF secrets and CORS settings in Render as well; do not copy the localhost cookie values. Set `PC_PUBLIC_URL` to the Render API HTTPS origin (`https://peoplecore-duam.onrender.com`) so presigned storage URLs are reachable from the browser. For the deployed Vercel web app and Render API, leave `PC_COOKIE_DOMAIN` empty and set `PC_COOKIE_SECURE=true`, `PC_COOKIE_SAME_SITE=none`. In production, local `.env` files are ignored so Render's values always win.
 
 - **Build command:** `npm ci && npm run build`
+- **Migration/release command:** `npm run release:prisma`
 - **Start command:** `npm run start:prod`
 
-`start:prod` applies existing migrations forward-only before starting the API; it never resets or recreates the database.
+`start:prod` only starts the API. Migrations run separately through `release:prisma` so a cold start does not wait for `prisma migrate deploy`; the migration command is forward-only and never resets or recreates the database. For the Docker runtime, `RUN_MIGRATIONS=true` must now be set explicitly to run the entrypoint migration step.
 
 ### Docker runtime
 

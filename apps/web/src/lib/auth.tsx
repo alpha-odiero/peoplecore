@@ -13,7 +13,7 @@ const PERMISSION_ALIASES: Record<string, string> = {
 type AuthContextValue = {
   user: User | null
   isAuthenticated: boolean
-  login: (email: string, password: string, tenantSlug?: string) => Promise<void>
+  login: (email: string, password: string, tenantSlug?: string, requestId?: string) => Promise<void>
   register: (name: string, tenantName: string, email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   hasPermission: (permission: string) => boolean
@@ -52,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(() => ({
     user,
     isAuthenticated: !!user,
-    async login(email: string, password: string, tenantSlug?: string) {
-      applyResult(await authApi.login(email, password, tenantSlug))
+    async login(email: string, password: string, tenantSlug?: string, requestId?: string) {
+      applyResult(await authApi.login(email, password, tenantSlug, requestId))
     },
     async register(name: string, tenantName: string, email: string, password: string) {
       applyResult(await authApi.register(name, tenantName, email, password))

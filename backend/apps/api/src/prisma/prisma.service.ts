@@ -7,7 +7,7 @@ import {
   type DatabaseDiagnosticsResult,
 } from './database-diagnostics';
 
-const MAX_CONNECT_ATTEMPTS = 5;
+const MAX_CONNECT_ATTEMPTS = 3;
 const RETRY_BASE_DELAY_MS = 250;
 const RETRYABLE_ERROR_CODES = new Set(['P1001', 'P1002', 'P1008', 'P1017']);
 
@@ -16,7 +16,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private readonly logger = new Logger(PrismaService.name);
 
   async onModuleInit(): Promise<void> {
-    const diagnostics = await runDatabaseDiagnostics('startup');
+    const diagnostics = await runDatabaseDiagnostics('startup', { probeNetwork: false });
     if (diagnostics.reason !== 'ok') {
       const message = startupConfigError(diagnostics.reason);
       logDiagnosticHint('startup', message);

@@ -125,7 +125,7 @@ export function LoginPage() {
                 <div className="absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-brand-400/60 to-transparent" />
 
                 <div className="mb-6 flex justify-center lg:hidden">
-                  <AuthLogo />
+                  <AuthLogo variant="auto" />
                 </div>
 
                 <div className="mb-7 sm:mb-8">

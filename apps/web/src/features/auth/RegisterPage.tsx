@@ -49,7 +49,7 @@ export function RegisterPage() {
         <div className="flex flex-1 items-start justify-center px-4 py-6 sm:px-6 sm:py-10 lg:items-center lg:px-16 lg:py-12">
           <div className="w-full max-w-md rounded-[1.75rem] border border-white/10 bg-white/[0.97] p-6 shadow-2xl shadow-black/20 backdrop-blur sm:rounded-[2rem] sm:p-8 lg:p-10">
             <div className="mb-6 flex justify-center lg:hidden">
-              <AuthLogo />
+              <AuthLogo variant="auto" />
             </div>
             <div className="mb-7 sm:mb-8">
               <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Create account</h2>

@@ -142,11 +142,11 @@ export function MarketingLayout() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div>
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 text-center sm:px-6 sm:py-14 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10 md:py-16 md:text-left">
+          <div className="flex flex-col items-center md:items-start">
             <Logo variant="light" className="h-10 w-auto object-contain" />
             <p className="mt-5 max-w-sm text-sm leading-7 text-slate-600">Employee management software for teams that need records, workflows, and reporting in one clear workspace.</p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
               <Link to="/login" className="rounded-full border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-brand-300 hover:text-brand-700">Sign In</Link>
               <Link to="/register" className="rounded-full bg-brand-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-700">Get Started</Link>
             </div>
@@ -171,9 +171,9 @@ export function MarketingLayout() {
           </nav>
         </div>
         <div className="border-t border-slate-100">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p>© {new Date().getFullYear()} PeopleCore. Employee management software.</p>
-            <nav aria-label="Legal links" className="flex gap-5">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-3 px-4 py-6 text-center text-xs text-slate-500 sm:flex-row sm:justify-between sm:px-6 sm:text-left">
+            <p className="w-full text-center sm:w-auto sm:text-left">© {new Date().getFullYear()} PeopleCore. Employee management software.</p>
+            <nav aria-label="Legal links" className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-end">
               <Link className="transition hover:text-brand-700" to="/privacy-policy">Privacy Policy</Link>
               <Link className="transition hover:text-brand-700" to="/terms-of-service">Terms of Service</Link>
             </nav>

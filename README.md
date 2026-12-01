@@ -2,6 +2,20 @@
 
 PeopleCore is the React admin workspace for the employment/HR platform. It is integrated with the NestJS API in `../../../backend` and covers Core HR, onboarding, time and leave, payroll, performance, reporting, workforce operations, and administration.
 
+## Screenshots
+
+| Landing page | Sign in |
+| :----------: | :-----: |
+| ![PeopleCore landing page](apps/web/src/assets/landing.png) | ![PeopleCore sign-in page](apps/web/src/assets/login.png) |
+
+| Create account | Dashboard |
+| :------------: | :-------: |
+| ![PeopleCore registration page](apps/web/src/assets/register.png) | ![PeopleCore dashboard](apps/web/src/assets/dashboard.png) |
+
+| Employee records | Payroll |
+| :--------------: | :-----: |
+| ![PeopleCore employee records](apps/web/src/assets/employee.png) | ![PeopleCore payroll](apps/web/src/assets/payroll.png) |
+
 ## Current status
 
 The frontend is API-backed. Authentication, employee data, dashboards, approvals, leave, attendance, payroll, recruiting, performance, reports, activity, tasks, calendar, onboarding, org chart, and notifications call `/api/v1` through the typed client in `src/lib/api.ts`.
@@ -31,7 +45,7 @@ Frontend verification: `npm run typecheck`, `npm run build`, and `npm run seo:ch
 │       ├── public/           # Branded favicon, logo, and social image
 │       └── src/
 │           ├── app/          # Route definitions (App.tsx)
-│           ├── assets/       # Light and dark logo images
+│           ├── assets/       # Light/dark logos and README screenshots
 │           ├── components/
 │           │   ├── auth/     # ProtectedRoute
 │           │   ├── layout/   # AppLayout (sidebar, header, command palette, notification bell)
